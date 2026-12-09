@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>تجهيز بيانات توكيل أو إقرار</title>
+<style>
+  /* خط المستند: Times New Roman للحروف اللاتينية والأرقام الإنجليزية، Simplified Arabic للعربي */
+  @font-face{font-family:"DocLat";src:local("Times New Roman"),local("TimesNewRomanPSMT"),local("Liberation Serif");unicode-range:U+0000-024F,U+2000-206F,U+20AC}
+  @font-face{font-family:"DocAr";src:local("Simplified Arabic"),local("SimplifiedArabic"),local("Times New Roman");unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF,U+0660-0669,U+200C-200F}
+
+  :root{--red:#8b1a1a;--ink:#1d1d1f;--muted:#6b6b70;--line:#dcdce0;--bg:#f5f5f7}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Tahoma,"Segoe UI",-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.5}
+  header{background:var(--red);color:#fff;padding:14px 16px;text-align:center}
+  header h1{font-size:18px;margin:0}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  main{max-width:640px;margin:0 auto;padding:12px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  .card h2{font-size:16px;color:var(--red);margin:0 0 10px}
+  label{display:block;font-size:14px;color:var(--muted);margin-bottom:10px}
+  input,select,textarea{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:110px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+  .btn{display:block;width:100%;border:1px solid var(--red);background:var(--red);color:#fff;border-radius:10px;padding:13px;font:inherit;font-size:16px;cursor:pointer;margin-top:8px;text-align:center;text-decoration:none}
+  .btn.sec{background:#fff;color:var(--red)}
+  .btn.sm{display:inline-block;width:auto;padding:6px 12px;font-size:14px}
+  .info{background:#eef4ff;border:1px solid #c8d8f5;color:#2a4a7f;padding:10px 12px;border-radius:8px;font-size:14px}
+  .warn{background:#fff8e6;border:1px solid #f0d9a0;color:#8a5a00;padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+  .err{background:#fdecec;border:1px solid #f3b7b7;color:#a00;padding:10px 12px;border-radius:8px;font-size:14px;margin:8px 0}
+  .agent{border:1px dashed var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+  .agent .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:bold;color:var(--muted);font-size:14px}
+  .clausebox{background:#fafafa;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:14px;max-height:180px;overflow:auto;white-space:pre-wrap}
+  .chk{display:flex;gap:8px;align-items:flex-start;color:var(--ink)}
+  .chk input{width:auto;margin-top:4px}
+  #result{display:none;text-align:center}
+  #qrBox{background:#fff;padding:12px;display:inline-block;border-radius:8px}
+  #qrBox img,#qrBox canvas{width:min(80vw,340px);height:auto;image-rendering:pixelated}
+  #codeTxt{font-family:monospace;font-size:12px;direction:ltr;text-align:left;min-height:90px}
+  .summary{text-align:right;font-size:14px}
+  .summary b{color:var(--red)}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+  .auto{background:#f0f7f2}
+  .hint{display:block;font-size:12px;color:#1f7a3a;min-height:14px}
+  .clausebox b{color:inherit}
+  /* معاينة المحرر */
+  #docWrap{margin-top:14px;text-align:right}
+  #docWrap h3{font-size:15px;color:var(--red);margin:0 0 6px}
+  .doc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;font-family:"DocLat","DocAr","Simplified Arabic","Times New Roman",serif;font-size:15px;line-height:1.9;color:#000;text-align:right}
+  .doc .dhead{display:flex;justify-content:space-between;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:8px}
+  .doc .dhead .m{font-weight:bold;line-height:1.6;font-size:14px}
+  .doc .meta{font-size:13px}
+  .doc h2{text-align:center;font-size:20px;margin:6px 0 8px;text-decoration:underline;color:#000}
+  .doc .kv{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:0 0 4px}
+  .doc .kv div{border-bottom:1px dotted #999}
+  .doc .kv .full{grid-column:1 / -1}
+  .doc .lead{font-weight:bold;margin:6px 0 2px}
+  .doc p{text-align:justify;margin:0 0 6px}
+  .doc .sig{display:flex;justify-content:space-between;gap:8px;margin-top:22px}
+  .doc .sig div{text-align:center;flex:1;line-height:2}
+  .doc .onepage{margin-top:10px;font-size:12px;text-align:center}
+  .doc .dfoot{margin-top:14px;font-size:11px;text-align:center;border-top:1px solid #000;padding-top:4px}
+  .doc .keep,.doc .sig,.doc .kv{break-inside:avoid;page-break-inside:avoid}
+  .doc p{orphans:2;widows:2}
+  .doc .fill{display:inline-block;overflow:hidden;white-space:nowrap;direction:ltr;vertical-align:baseline;line-height:1;margin-right:4px}
+  .doc .fill::before{content:"////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////"}
+  #docScale{width:100%;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;box-sizing:border-box}
+  #docPrev{width:182mm;padding:0;border:0;border-radius:0;transform-origin:top right}
+  .doc .draftmark{border:2px dashed #a00;color:#a00;text-align:center;font-weight:bold;padding:4px;margin-bottom:8px;font-family:Tahoma,Arial,sans-serif;font-size:13px}
+  .expiry{background:#eef4ff;border:1px solid #c8d8f5;color:#2a4a7f;padding:8px 10px;border-radius:8px;font-size:14px;margin:8px 0}
+  @media print{
+    header,footer,#formArea,#result > *:not(#docWrap),#docWrap h3,#docWrap .btn{display:none!important}
+    body{background:#fff} main{padding:0;max-width:none} #result{border:0;padding:0;display:block!important}
+    .doc{border:0;padding:0}
+    #docWrap{margin:0!important;padding:0!important}
+    #docScale{border:0!important;padding:0!important;margin:0!important;height:auto!important;overflow:visible!important}
+    #docPrev{transform:none!important}
+    @page{size:A4;margin:14mm}
+  }
+  .missing{border-color:#c00!important;background:#fff3f3!important;outline:1px solid #c00}
+  /* ===== شكل المحرر المطبوع (نموذج البعثة) ===== */
+  .doc .dhead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;border:0}
+  .doc .dhead .brand{text-align:center;min-width:45%;max-width:55%}
+  .doc .dhead .brand img{max-height:70px;display:block;margin:0 auto 2px}
+  .doc .dhead .m{font-weight:bold;line-height:1.5;font-size:1em}
+  .doc .dhead .no{font-weight:bold;font-size:1.1em;padding-top:4px;min-width:20%;text-align:left}
+  .doc h2{text-align:center;font-size:1.45em;font-weight:bold;margin:4px 0 6px;text-decoration:underline}
+  .doc .frame{border:1.5px solid #000;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .doc .frame .r{display:flex;gap:10px;padding:1px 8px;border-bottom:1px solid #000;break-inside:avoid;page-break-inside:avoid}
+  .doc .frame .r > span{flex:1 1 0}
+  .doc .frame .band{text-align:center;font-weight:bold;border-bottom:1px solid #000}
+  .doc .frame .blk{display:flex;flex-wrap:wrap;column-gap:26px;padding:1px 8px;border-bottom:1px solid #000;break-inside:avoid;page-break-inside:avoid}
+  .doc .frame .blk .it{flex:0 1 auto;max-width:100%}
+  .doc .frame .lead{font-weight:bold;padding:1px 8px;margin:0;border-bottom:1px solid #000}
+  .doc .frame .sep{border-top:0;height:2px}
+  .doc .frame p{padding:0 8px;margin:0 0 4px;text-align:justify}
+  .doc .frame .sig{margin:10px 0 0;border-top:1px solid #000;padding:4px 8px}
+  .doc .frame .sig table{width:100%;border-collapse:collapse}
+  .doc .frame .sig th{font-weight:bold;text-align:center;padding:2px;color:#000;background:none;border:0;font-size:1em}
+  .doc .frame .sig td{text-align:right;padding:6px 10px;white-space:nowrap;border:0;font-size:1em;vertical-align:bottom}
+  .doc .frame .onepage{padding:2px 8px;font-size:.85em;text-align:center}
+  .doc .keep{break-before:avoid;page-break-before:avoid}
+  .doc .frame .stamp{min-height:40mm;display:flex;align-items:flex-end;justify-content:flex-end;padding:0 8px 6px}
+  .doc .attest{margin:0;border:1px solid #000;padding:6px 10px;font-size:.85em;line-height:1.7;width:48%}
+  .doc .dfoot{margin-top:8px;font-size:.7em;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>تجهيز بيانات توكيل أو إقرار</h1>
+</header>
+
+<main>
+  <div id="jsWarn" class="card" style="border-color:#c00;background:#fff3f3;text-align:center;line-height:1.9">
+    <b>الصفحة لا تعمل على هذا المتصفح.</b><br>برجاء فتح رابط الصفحة على متصفح <b>Google Chrome</b>.
+  </div>
+  <noscript><style>#formArea{display:none}</style></noscript>
+  <div id="formArea">
+    <div class="card info" id="introBox"></div>
+
+    <div class="card">
+      <h2>1. نوع المحرر</h2>
+      <label>اختر النوع<select id="f_type"></select></label>
+    </div>
+
+    <div class="card">
+      <h2 id="pTitle">2. بياناتك</h2>
+      <div class="warn">اكتب البيانات كما هي مدونة في بطاقة الرقم القومي أو جواز السفر.</div>
+      <label>الرقم القومي (14 رقم)<input id="p_nid" inputmode="numeric" maxlength="14" dir="ltr"><span class="hint" id="p_hint"></span></label>
+      <label>الاسم بالكامل باللغة العربية<input id="p_name" autocomplete="name"></label>
+      <div class="two">
+        <label>الجنسية<input id="p_nat" value="مصري"></label>
+        <label>النوع<select id="p_gender"><option value="m">ذكر</option><option value="f">أنثى</option></select></label>
+      </div>
+      <div class="two">
+        <label>تاريخ الميلاد<input id="p_dob" type="date"></label>
+        <label>محل الميلاد<input id="p_pob"></label>
+      </div>
+      <label>المهنة (كما بالمستند)<input id="p_job"></label>
+      <div class="two">
+        <label>مستند تحقيق الشخصية<select id="p_idtype"><option value="nid">بطاقة رقم قومي</option><option value="passport">جواز سفر مصري</option></select></label>
+        <label>رقم المستند<input id="p_idnum" dir="ltr"></label>
+      </div>
+      <p class="hint" style="color:#8a5a00;margin:-4px 0 10px">ملاحظة: يُقدَّم أصل بطاقة رقم قومي سارية أو أصل جواز سفر مصري ساري.</p>
+      <div class="two">
+        <label><span id="issuerLbl">جهة الإصدار</span><input id="p_issuer"></label>
+        <label><span id="issueLbl">تاريخ الإصدار</span><input id="p_issue" type="date"><span id="issueMY" style="display:none;gap:6px"><select id="p_issueM" style="flex:1"></select><select id="p_issueY" style="flex:1"></select></span></label>
+      </div>
+      <label>بلد الإقامة<input id="p_res" placeholder="هولندا"></label>
+      <label>رقم الهاتف (واتساب)<input id="p_phone" type="tel" dir="ltr" autocomplete="tel"></label>
+    </div>
+
+    <div class="card" id="qualCard">
+      <h2>صفة الموكل <span id="qualOpt">(اختياري)</span></h2>
+      <div id="qualUI"></div>
+    </div>
+
+    <div class="card" id="agentsCard">
+      <h2 id="aTitle">3. بيانات الوكيل</h2>
+      <div id="agents"></div>
+      <button type="button" class="btn sec" id="addAgent">+ إضافة وكيل آخر</button>
+      <label class="chk" id="jointWrap" style="display:none;margin-top:10px"><input type="checkbox" id="o_joint" checked> يعملون مجتمعين أو منفردين</label>
+    </div>
+
+    <div class="card" id="specCard" style="display:none">
+      <h2>بيانات خاصة بالمحرر</h2>
+      <div id="specFields"></div>
+    </div>
+
+    <div class="card">
+      <h2>الموضوع</h2>
+      <label id="freeClauseWrap"><span id="freeClauseLbl"></span><textarea id="o_clause" style="min-height:220px;line-height:1.8"></textarea></label>
+      <button type="button" class="btn sec sm" id="clauseReset" style="margin:-4px 0 10px">استعادة النص الأصلي</button>
+      <label>ملاحظات أو بيانات أخرى (اختياري)<textarea id="o_extra" maxlength="300" style="min-height:60px"></textarea></label>
+      <label class="chk" id="delegWrap"><input type="checkbox" id="o_delegate"> <span id="delegTxt"></span></label>
+      <label class="chk" id="norevWrap"><input type="checkbox" id="o_norevoke"> ولا يجوز إلغاء هذا التوكيل إلا بحضور الطرفين.</label>
+    </div>
+
+    <div id="errBox"></div>
+    <button class="btn" id="btnGen">إنشاء رمز QR</button>
+    <button class="btn sec" id="btnReset">مسح البيانات</button>
+  </div>
+
+  <div id="result" class="card">
+    <h2>رمزك جاهز ✓</h2>
+    <div class="summary" id="summary"></div>
+    <div id="qrBox"></div>
+    <p style="font-size:14px">اعرض هذا الرمز على موظف القسم القنصلي عند حضورك،<br>أو احفظه كصورة.</p>
+    <a class="btn" id="dlQr" download="tawkil-qr.png">حفظ الرمز كصورة</a>
+    <div id="waWrap"></div>
+    <details style="text-align:right;margin-top:12px">
+      <summary style="cursor:pointer;color:var(--muted);font-size:14px">لو الرمز لا يعمل: الكود النصي</summary>
+      <textarea id="codeTxt" readonly></textarea>
+      <button class="btn sec" id="copyCode">نسخ الكود</button>
+    </details>
+    <div class="expiry" id="expiry"></div>
+    <div id="docWrap">
+      <h3>النص النهائي للمعاينة</h3>
+      <div id="docScale"><div class="doc" id="docPrev"></div></div>
+      <button class="btn sec" id="btnPrint">حفظ النص / طباعته (PDF)</button>
+    </div>
+    <button class="btn sec" id="btnEdit">رجوع لتعديل البيانات</button>
+  </div>
+</main>
+
+<footer>
+  بياناتك لا تُرسل إلى أي جهة من هذه الصفحة، وتبقى على جهازك فقط حتى تعرضها بنفسك.
+</footer>
+
+<script>
+/* ===== الصفحة تعمل على Google Chrome فقط ===== */
+(function(){
+  const ua = navigator.userAgent || '', brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
+  const isChrome = brands.some(b => b.brand === 'Google Chrome') || /CriOS\//.test(ua);
+  if(isChrome || window.__ALLOW_ANY_BROWSER) return;
+  const isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const here = location.host + location.pathname + location.search, http = location.protocol === 'http:' || location.protocol === 'https:';
+  const open = !http ? '' : isAndroid
+    ? `<a class="btn" href="intent://${here}#Intent;scheme=${location.protocol.replace(':','')};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')};end">فتح الصفحة في Google Chrome</a>`
+    : isIOS ? `<a class="btn" href="${location.protocol === 'https:' ? 'googlechromes' : 'googlechrome'}://${here}">فتح الصفحة في Google Chrome</a>` : '';
+  const get = isAndroid ? 'https://play.google.com/store/apps/details?id=com.android.chrome' : isIOS ? 'https://apps.apple.com/app/id535886823' : 'https://www.google.com/chrome/';
+  document.documentElement.setAttribute('data-gate', '1');
+  const show = () => {
+    document.body.innerHTML = `<main style="max-width:520px;margin:40px auto;padding:0 16px;text-align:center;font-family:Tahoma,Arial,sans-serif">
+      <div class="card" style="padding:24px">
+        <h2 style="margin-top:0">برجاء فتح الصفحة على متصفح Google Chrome</h2>
+        <p style="line-height:1.9">هذه الصفحة تعمل على متصفح <b>Google Chrome</b> فقط، حتى يُقرأ الرمز في القسم القنصلي بشكل صحيح.</p>
+        ${open ? open + '<div style="height:10px"></div>' : ''}
+        <button type="button" class="btn sec" id="gCopy">نسخ رابط الصفحة</button>
+        <p style="font-size:14px;color:#6b6b70;line-height:1.8;margin-top:16px">${open ? 'لو الزر لم يعمل: ' : ''}افتح Google Chrome، والصق الرابط في شريط العنوان.<br>لو Chrome غير موجود على جهازك: <a href="${get}" target="_blank" rel="noopener">تنزيل Google Chrome</a></p>
+      </div></main>`;
+    const b = document.getElementById('gCopy');
+    b.onclick = async () => { try{ await navigator.clipboard.writeText(location.href); }catch(e){ prompt('انسخ الرابط:', location.href); } b.textContent = 'تم النسخ ✓'; };
+  };
+  if(document.body) show(); else document.addEventListener('DOMContentLoaded', show);
+})();
+</script>
+<script>
+/* ======================================================================
+   إعدادات الصفحة — عامة لأي بعثة
+   ====================================================================== */
+if(document.documentElement.getAttribute('data-gate')) throw new Error('غير مدعوم: افتح الصفحة على Google Chrome');
+const CONFIG = {
+  whatsapp: '',           // (اختياري) رقم واتساب لاستقبال الأكواد بصيغة دولية بدون + (31612345678) — اتركه فارغًا لإخفاء الزر
+  intro: 'املأ البيانات التالية من موبايلك، ثم اضغط «إنشاء رمز QR». اعرض الرمز على الموظف، فتُكتب البيانات تلقائيًا.',
+};
+const BUILD_V = 'd5855f0a';
+/* ===== POA types (shared by staff program & citizen page) ===== */
+const VEH_D = [['plate','رقم لوحات السيارة'],['make','ماركة السيارة'],['model','موديل السيارة'],['color','لون السيارة'],['year','سنة الصنع'],['chassis','رقم الشاسيه'],['engine','رقم الموتور']];
+/* خانات النوع الإلزامية (المعروضة فقط) */
+/* كل خانة تُطبع إلزامية (إن كانت معروضة)، عدا ما في opt أو ما حُدد في req */
+const missingSpec = (t, spec) => (t.req || t.fields.map(f => f[0]).filter(k => !(t.opt || []).includes(k))).map(k => t.fields.find(f => f[0] === k)).filter(f => f && fieldShown(f, spec) && (!String((spec || {})[f[0]] || '').trim() || String(spec[f[0]]).startsWith('—'))).map(f => f[1]);
+const TALAQ_TYPES = ['— اختر —','طلقة أولى رجعية','طلقة أولى بائنة','طلقة ثانية رجعية','طلقة ثانية بائنة','طلقة ثالثة مكملة للثلاث'];
+const DUKHUL = ['— اختر —','بعد الدخول','قبل الدخول'];
+/* الطلاق قبل الدخول يقع بائنًا (م 5 من المرسوم بقانون 25 لسنة 1929) */
+const talaqConflict = spec => spec && spec.dukhul === 'قبل الدخول' && /رجعية/.test(spec.ttype || '') ? 'الطلاق قبل الدخول يقع بائنًا ولا يكون رجعيًا – صحّح نوع الطلقة' : '';
+/* مناطق التجنيد */
+const ARMY_REGIONS = ['— اختر —','القاهرة','الجيزة','الإسكندرية','طنطا','المنصورة','الزقازيق','المنيا','أسيوط','قنا','أخرى'];
+const armyRegion = F => { const r = F('region'); if(r === '……') return '……'; const n = r === 'أخرى' ? F('regionOther') : r; return n === '……' ? '……' : 'منطقة تجنيد وتعبئة ' + n.replace(/^منطقة\s+(تجنيد\s+)?(وتعبئة\s+)?/, ''); };
+const DEP_REL = ['— اختر —','والدي','والدتي','زوجتي','زوجي','ابني','ابنتي','أخي','أختي','أخرى'];
+const FAM_REL = ['— اختر —','ابني','ابنتي','زوجتي'];
+const SPOUSE_NAT = ['مصري الجنسية','غير مصري'];
+/* التوكيل العام الشامل */
+const GEN_BODY = 'وذلك في:<br><b>أولاً: القضايا وإجراءات التقاضي وما يتعلق بها:</b> جميع القضايا التي ترفع مني أو علي أمام جميع المحاكم وفي تقديم الأوراق لقلم المحضرين وتسلمها وفي الصلح والإقرار والإنكار والإبراء والطعن بالتزوير وطلب تحليف اليمين الحاسمة وردها وقبولها والطعن في تقارير الخبراء والمحكمين وردهم واستبدالهم وفي طلب تعيين الخبراء وفي الحضور أمام جميع المحاكم بكافة أنواعها من قضايا وتصرفات وخلافه والمحاكم الحسبية للأحوال الشخصية وفي التقرير بعمل المعارضات والالتماسات والإشكالات والاستئناف في جميع القضايا المدنية والجنائية والأحوال الشخصية وفي التقرير بالنقض في الأحكام وكذلك بالمحكمة الدستورية العليا وتقديم المذكرات وفي اتخاذ جميع ما تقتضيه إجراءات التقاضي مما جميعه وفي استلام صور الأحكام وتنفيذها وفي الحضور أمام الجهات الإدارية أياً كانت ومصالح الحكومة ومصلحة الشهر العقاري ومكاتبها ومأمورياتها وتقديم الطلبات والتوقيع عليها وعلى الالتماسات والمذكرات وتسلم الأوراق والمستندات والعقود العرفية والرسمية وفي الحضور أمام مصلحة الضرائب ومأمورياتها ولجان التصالح وتقديم المذكرات وتسلم صور التقريرات والتقديرات والمناقشة فيها وقبول ما يرى قبوله ورفض ما يرى رفضه وفي تقديم الرسوم والأمانات للمحاكم وتسويتها وقبض باقيها وفي تسلم وتسليم الأوراق والأوامر والمستندات والعقود العرفية والرسمية من وإلى أقلام كتاب المحاكم والجهات الإدارية والتوقيع نيابة عني بالتسليم في كل ما ذكر وفي التقرير بفقد القسائم والتوقيع على محاضر المخالفات والحضور أمام محكمة القضاء الإداري والإدارية العليا والمحكمة الدستورية، وله حق توكيل الغير في كل أو بعض ما ذكر.<br><b>ثانياً: أعمال الإدارة:</b> وللوكيل الحق في إدارة الأطيان الزراعية والعقارات والأراضي الفضاء المملوكة لي وفي تأجيرها واستئجارها وتحرير عقود الإيجار الخاصة بها وتحصيل أو دفع المبالغ الناتجة عن هذه الإيجارات وأخذ وإعطاء الإيصالات والمخالصات ومحاسبة المستأجرين وفي اتخاذ كافة الإجراءات اللازمة لدى الجمعيات الزراعية ولجان المصالحة وفي فسخ عقود الإيجار أو التنازل عنها والتوقيع على الأوراق والعقود المتعلقة بها وفي إقامة المباني وإزالتها وطلب الترخيص لذلك واستلامه وتمثيلي أمام جميع المصالح الحكومية وغير الحكومية والقطاع العام والخاص بما في ذلك البلدية والتنظيم والهيئات والشركات العامة أو الخاصة والتوقيع إذا لزم الأمر وفي استلام مواد البناء من أي جهة حكومية أو غير حكومية أو قطاع عام أو خاص ودفع المبالغ اللازمة والتعاقد مع المقاولين والعمال وغيرهم وتوقيع العقود اللازمة بالتعاقد والفسخ والتنازل بمقابل أو بدونه وفي تصدير واستيراد وتسليم وشحن البضائع والمنقولات والآلات وغيرها بما في ذلك الطرود وتمثيلي أمام الجمارك والموانئ وجميع المصالح والجهات المتعلقة بذلك واتخاذ ما يلزم، وللوكيل طلب استخراج الإعلانات الشرعية والحضور أمام محاكم الأحوال الشخصية واتخاذ كافة الإجراءات المتعلقة بذلك واتخاذ ما يلزم. وللوكيل الحق في صرف وإيداع وقبض المبالغ المستحقة لي من جميع خزائن الحكومة والشركات والبنوك وهيئة البريد والمعاشات وكافة الهيئات قطاع عام أو خاص بما في ذلك صرف الشيكات والحوالات والمعاشات الشهرية والمرتبات والمكافآت والادخار والتأمين وصرف فوائد وأرباح شهادات الاستثمار بكافة أنواعها الصادرة عن أي بنك مصري أو أجنبي واسترداد قيمتها والتوقيع على الأوراق والإقرارات والمستندات المتعلقة بذلك، وعلى العموم له صرف أي مبلغ يستحقه الموكل من أي جهة أو من أي فرد.<br><b>ثالثاً: أعمال التصرف:</b> وكذلك وكلت في البيع والتنازل للنفس أو للغير والشراء والرهن والشطب والبدل والمقايضة والهبة والقسمة والفرز والتجنيب وإشهار الإرث وإنهاء الوقف وفي أخذ حق الامتياز وشطبه سواء بالنسبة للأطيان الزراعية أو العقارات المبنية أو الأراضي الفضاء وكل ثابت ومنقول والتوقيع على كافة أنواع العقود الابتدائية أو النهائية وفي دفع وقبض الأثمان وباقيها وأخذ وإعطاء المخالصات وفي جميع التصرفات الناقلة للملكية أو المقيدة لها بما في ذلك جميع أنواع عقود الشطب أو الإقرارات المتعلقة بذلك وفي بيع وشراء وإبدال واستبدال الأوراق المالية والأسهم والسندات وصرف كوبوناتها وبيعها، وللوكيل كذلك الحق في شراء السيارات وبيعها أياً كان نوعها واستخراج رخصها وتجديدها سنوياً ودفع الرسوم والتأمينات وتغيير وتحويل النمر المعدنية وكافة إجراءات المرور والتوقيع على العقود والأوراق الخاصة بذلك. ولا يسري هذا التوكيل بشأن السيارات المتعلقة بذوي الإعاقة.';
+const GEN_BANK = '<br><b>رابعاً: البنوك:</b> وأقر بأن توقيعي الموجود على أصل هذا التوكيل مطابق لتوقيعي لدى جميع البنوك وتحت مسئوليتي ودون أدنى مسئولية على البعثة، وبأن للوكيل حق اتخاذ كافة المعاملات مع كافة البنوك المصرية بجميع فروعها بحيث يعتبر جميع ما يصدر باسمي كما لو كان صادراً مني شخصياً وألتزم بموجبه التزاماً كاملاً، وله حق النيابة عني في التوقيع على جميع العقود والمحررات والنماذج المختلفة التي يتطلب إتمام الإجراءات بالبنوك التوقيع عليها مهما يكن نوعها أو مداها، والتوقيع على الشيكات والأوامر والأذونات والإيصالات وغيرها للصرف من حساباتي الجارية المختلفة لدى كافة البنوك وكذلك شهادات الاستثمار بجميع أنواعها ودفاتر التوفير، وله حق تظهير الشيكات وغيرها من الأوراق التجارية نيابة عني، وقبض وتسلم جميع ما يكون مستحقاً لي قبل كافة البنوك لأي سبب من الأسباب من مبالغ وأوراق مالية أو تجارية وبضائع وغيرها والتوقيع على المخالصات وإيصالات السداد وغيرها، وله الحق في إيداع أي شيء منها في حسابي أو لحسابي، وللوكيل الحق في التقرير بصحة حساباتي المختلفة لدى البنوك واعتمادها كلاً أو بعضاً، وبوجه عام فإن ما يصدر من الوكيل باسمي في علاقتي مع كافة البنوك يكون نافذاً في حقي دون الحاجة إلى موافقة أو إقرار أو علم مني، وتوقيعه في هذا الصدد يلزمني بغير قيد أو شرط.';
+/* خانات التاريخ في بيانات المحرر: past = لا تقبل تاريخًا مستقبليًا، any = مسموح (مثل سريان الرخصة) */
+const DATE_F = {licexp:'any', certdate:'past', rdate:'past', dpDate:'past'};
+const dateAttr = k => DATE_F[k] ? `type="date"${DATE_F[k] === 'past' ? ` max="${todayISO()}"` : ''}` : '';
+/* التاريخ في نص الموضوع: يوم/شهر/سنة بأرقام عربية، ويُقرأ من اليمين للشمال (علامة RLM حول الشرطة المائلة) */
+const dmy = v => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().map(x => x.replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])).join('\u200F/\u200F') : v;
+/* الأرقام داخل نص الموضوع بالعربية، عدا ما يُكتب عادةً بالإنجليزية (الشاسيه والموتور والحساب وأرقام الجوازات) أو قيمة فيها حروف لاتينية */
+const LATIN_F = {chassis:1, engine:1, account:1, spass:1, dpass:1, f1p:1, f2p:1, f3p:1, f4p:1, f5p:1, f6p:1};
+const arNum = (k, v) => LATIN_F[k] || /[A-Za-z]/.test(v) ? v : String(v).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const REV_SRC = ['مكتب توثيق','بعثة دبلوماسية أو قنصلية'];
+const CASE_ST = ['المزمع رفعها','المرفوعة'];
+/* «محكمة» لا تتكرر إذا كُتبت في الخانة؛ الرقم والسنة والجدول للقضية المرفوعة فقط */
+const caseRef = (F) => {
+  const c = F('court'), ct = c === '……' || /^(ال)?محكمة/.test(c) ? c : 'محكمة ' + c;
+  if (F('cstatus') !== CASE_ST[1]) return `${F('cstatus')} أمام ${ct}`;
+  const ty = F('ctype'); return `المرفوعة أمام ${ct} رقم ${F('caseno')} لسنة ${F('caseyear')}${ty === '……' ? '' : ' ' + ty}`;
+};
+const BANK_SCOPES = ['حساب محدد','جميع حساباتي في بنك محدد','جميع البنوك في جمهورية مصر العربية'];
+const DELEG_STD = 'وللوكيل أن يوكل من يشاء في كل أو بعض ما ذكر.';
+const CLOSE_T = 'وبما ذكر تحرر هذا التوكيل وتم التوقيع عليه من الموكل بعد تلاوته عليه.';
+const CLOSE_MINE = CLOSE_T;   // ختام موحّد للتوكيلات
+const CLOSE_IQ = 'وهذا إقرار مني بذلك على مسئوليتي دون أدنى مسئولية على البعثة.';
+const ONE_PAGE = 'هذا المحرر يحتوي على صفحة واحدة بدون شطب أو إضافة وسلمت منه صورة في ساعته وتاريخه.';
+
+const TYPES = [
+  /* ---------- توكيلات بصيغة موحدة ---------- */
+  {id:'g_apt', name:'توكيل خاص – بيع شقة', kind:'tawkil',
+   fields:[['apt','عنوان الشقة بالتفصيل']],
+   body:(F) => `وذلك في البيع لنفسه أو للغير للشقة الكائنة ${F('apt')}، وتمثيلي أمام الجهات الحكومية والغير حكومية وبصفة خاصة إدارة الكهرباء والمياه والغاز والتليفونات والتوقيع على العقود الخاصة بذلك.`,
+   deleg:DELEG_STD, delegDefault:false, closing:CLOSE_T},
+
+  {id:'g_carsale', name:'توكيل بيع سيارة', kind:'tawkil',
+   fields:[['plate','رقم السيارة (اللوحات)'],['model','الموديل'],['make','الماركة'],['color','اللون'],['year','سنة الصنع'],['chassis','رقم الشاسيه'],['engine','رقم الموتور'],['traffic','إدارة المرور'],['licexp','الرخصة سارية حتى'],['certdate','شهادة البيانات تبدأ في']],
+   body:(F) => `وذلك في بيع السيارة رقم: ${F('plate')} موديل: ${F('model')} ماركة: ${F('make')} لون: ${F('color')} سنة الصنع: ${F('year')} شاسيه رقم: ${F('chassis')} موتور رقم: ${F('engine')} مرور: ${F('traffic')} والرخصة سارية حتى: ${F('licexp')} (وشهادة البيانات تبدأ في: ${F('certdate')}). وله حق التوقيع على عقد البيع أمام الجهات المختصة وقبض ثمن البيع وله الحق في البيع لنفسه وللغير والتجديد والترخيص والتعامل مع إدارات ونيابات المرور. كما أقر بأن السيارة المذكورة غير محظور التعامل فيها حسب الرخصة الصادرة من إدارة المرور ${F('traffic')}.`,
+   deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE},
+
+  {id:'g_marital', name:'توكيل في الأمور الزوجية', kind:'tawkil', fields:[],
+   body:() => 'في الحضور أمام المحاكم في جميع القضايا الزوجية التي ترفع مني أو علي أمام محاكم الأحوال الشخصية على اختلاف أنواعها ودرجاتها وفي المرافعة وتسلم جميع الأحكام وتنفيذها وفي تقديم الأوراق لقلم المحضرين وتسلمها والصلح والإقرار والإنكار والإبراء والتنازل والتوقيع على محضره والطعن بالتزوير وطلب تحليف اليمين الحاسمة وردها وقبولها وفي التقرير بعمل المعارضات والالتماسات والإشكالات والاستئناف في القضايا وتقديم المذكرات وفي اتخاذ جميع ما تقتضيه إجراءات التقاضي مما جميعه وفي تقديم الرسوم والأمانات إلى قلم كتاب المحاكم والجهات الإدارية والتوقيع نيابة عن الموكل في التسليم في كل ما ذكر.',
+   deleg:'وأذنته بتوكيل غيره عني في كل أو بعض ما ذكر.', delegDefault:true, closing:CLOSE_T},
+
+  {id:'g_tax', name:'توكيل خاص – الضرائب', kind:'tawkil', fields:[],
+   body:() => 'وذلك في المسائل المتعلقة بالضرائب والحضور أمام مصلحة الضرائب ومأمورياتها والقضايا التي ترفع منها أو عليها وتمثيلي أمام لجان الطعن، وللوكيل اتخاذ كافة الإجراءات المتعلقة بالمحاسبة والطعن في التقدير.',
+   deleg:'وللوكيل الحق في توكيل غيره فيما سبق ذكره.', delegDefault:true, closing:CLOSE_MINE},
+
+  {id:'g_general', name:'توكيل رسمي عام وشامل', kind:'tawkil', fields:[], recipientSig:true,
+   body:() => GEN_BODY,
+   deleg:null, closing:CLOSE_T},
+
+  {id:'g_general_bank', name:'توكيل رسمي عام وشامل وبنوك', kind:'tawkil', fields:[], recipientSig:true,
+   body:() => GEN_BODY + GEN_BANK,
+   deleg:null, closing:CLOSE_T},
+
+  {id:'g_courts', name:'توكيل رسمي عام في القضايا', kind:'tawkil', fields:[], recipientSig:true,
+   body:() => 'وذلك في جميع القضايا التي ترفع مني أو علي أمام جميع المحاكم وفي تقديم الأوراق لقلم المحضرين وتسلمها وفي الصلح والإقرار والإنكار والإبراء والطعن بالتزوير وطلب تحليف اليمين الحاسمة وردها وقبولها والطعن في تقارير الخبراء والمحكمين وردهم واستبدالهم وفي طلب تعيين الخبراء وفي الحضور أمام جميع المحاكم بكافة أنواعها من قضايا وتصرفات وخلافه والمحاكم الحسبية للأحوال الشخصية وفي التقرير بعمل المعارضات والالتماسات والإشكالات والاستئناف في جميع القضايا المدنية والجنائية والأحوال الشخصية وفي التقرير بالنقض في الأحكام وتقديم المذكرات وفي اتخاذ جميع ما تقتضيه إجراءات التقاضي مما جميعه وفي استلام صور الأحكام وتنفيذها وفي الحضور أمام الجهات الإدارية أياً كانت ومصالح الحكومة ومصلحة الشهر العقاري ومكاتبها ومأمورياتها وتقديم الطلبات والتوقيع عليها وعلى الالتماسات والمذكرات وتسلم الأوراق والمستندات والعقود العرفية والرسمية وفي الحضور أمام مصلحة الضرائب ومأمورياتها ولجان الطعن والتصالح وتقديم المذكرات وتسلم صور التقريرات والتقديرات والمناقشة فيها وقبول ما يرى قبوله ورفض ما يرى رفضه وفي تقدير الرسوم والأمانات للمحاكم وتسويتها وقبض باقيها وفي تسلم وتسليم الأوراق والأوامر والمستندات والعقود العرفية والرسمية من وإلى قلم كتاب المحاكم والجهات الإدارية والتوقيع نيابة عني بالتسليم في كل ما ذكر وفي التقرير بفقد القسائم والتوقيع على محاضر المخالفات والحضور أمام محكمة القضاء الإداري (مجلس الدولة)، وفي تمثيلي أمام التأمينات الاجتماعية وتأمينات السيارات والضرائب العامة والضرائب على القيمة المضافة وكافة الجهات الرسمية والحكومية، وإذن له بتوكيل غيره في كل أو بعض ما ذكر.',
+   deleg:null, closing:CLOSE_T},
+
+  {id:'g_case', name:'توكيل خاص في قضية', kind:'tawkil',
+   fields:[['cstatus','حالة القضية',CASE_ST],['court','المحكمة'],['caseno','رقم القضية',null,{cstatus:[CASE_ST[1]]}],['caseyear','لسنة',null,{cstatus:[CASE_ST[1]]}],['ctype','نوع القضية / الجدول (اختياري)',null,{cstatus:[CASE_ST[1]]}]],
+   body:(F) => `بخصوص القضية (${caseRef(F)})، وذلك أمام جميع المحاكم على اختلاف أنواعها ودرجاتها وفي المرافعة والمدافعة وتسلم الأحكام وتنفيذها وفي تقديم الأوراق لقلم المحضرين وتسلمها وفي الصلح وفي الإقرار والإنكار والإبراء والطعن بالتزوير وطلب تحليف اليمين الحاسمة وردها وقبولها والطعن في تقرير الخبراء والمحكمين وردهم واستبدالهم وفي طلب تعيين الخبراء وفي الحضور أمام المحاكم الجزئية بكافة أنواعها من قضايا تصرفات وخلافه والمحاكم الجزئية للأحوال الشخصية وفي التقرير بعمل المعارضات والالتماسات والإشكالات والاستئناف في القضايا المدنية والجنائية والأحوال الشخصية وفي التقرير بالنقض في الأحكام وتقديم المذكرات وفي اتخاذ جميع ما تقتضيه إجراءات التقاضي مما جميعه وفي الحضور أمام الجهات الإدارية أياً كانت ومصالح الحكومة ومكاتب الشهر العقاري ومأمورياتها وتقديم الطلبات والتوقيع عليها وعلى الالتماسات والمذكرات وتسلم الأوراق والمستندات والعقود العرفية والرسمية وفي الحضور أمام مصلحة الضرائب ومأمورياتها ولجان الطعن والتصالح وتقديم المذكرات وتسلم صور التقريرات والتقديرات والمناقشة فيها وقبول ما يرى قبوله ورفض ما يرى رفضه وفي تقديم الرسوم والأمانات للمحاكم وتسويتها وقبض باقيها وفي تسلم وتسليم الأوراق والأوامر والمستندات والعقود العرفية والرسمية من وإلى قلم كتاب المحاكم والجهات الإدارية والتوقيع نيابة عني بالتسلم في كل ما ذكر وفي التقرير بفقد القسائم والتوقيع على محاضر المخالفات والحضور أمام محكمة القضاء الإداري ومجلس الدولة.`,
+   req:['cstatus','court','caseno','caseyear'],
+   deleg:'وأذنته بتوكيل غيره نيابة عنه في كل أو بعض ما ذكر.', delegDefault:true, closing:CLOSE_T},
+
+  {id:'g_contract', name:'عقد وكالة غير قابل للإلغاء – بيع وحدة', kind:'contract',
+   fields:[['unit','عنوان الوحدة / العقار بالتفصيل']],
+   body:(F) => `وبعد أن أقر الطرفان بأهليتهما القانونية للتعاقد والتصرف فقد اتفقا على ما يلي:<br><b>البند الأول:</b> وكل الطرف الأول الطرف الثاني توكيلاً لا رجعة فيه في البيع لنفسه وللغير وفي التوقيع على عقد البيع النهائي للوحدة الكائنة ${F('unit')}.<br>1- وللوكيل الحق في التوقيع على عقود البيع الابتدائية والنهائية والطلبات لدى مأمورية الشهر العقاري المختصة والتنازل عنها وتقديم الالتماسات وتجديد الطلبات وتعديلها والتوقيع على المستندات لدى مكاتب ومديريات المساحة والتوقيع على استمارات التغيير وإجراء المعاينات المساحية واستلام وتسليم المستندات والحصول على صالح للشهر وتقديم المشروع لمكتب الشهر العقاري المختص وإزالة أسباب الإيقاف إن وجدت حتى تمام تسجيل عقد البيع النهائي.<br>2- وللوكيل الحق في مباشرة كافة الإجراءات القانونية من الدعاوى القضائية والإقرار قضائياً بصحة ونفاذ العقد الخاص بالعقار/ الوحدة السكنية موضوع عقد الوكالة.<br><b>البند الثاني:</b><br>1- اتفق الطرفان على أن هذا العقد نهائي لا رجعة فيه من أحد الطرفين، كما أنه لا يجوز للطرف الأول الموكل إلغاء هذا العقد أو اللجوء للقضاء لإنهاء الوكالة.`,
+   deleg:'2- للوكيل الحق في توكيل الغير في كل أو بعض ما ذكر.', delegDefault:true,
+   closing:'<b>البند الثالث:</b> ينتهي عقد الوكالة بحضور الطرفين أمام مصلحة الشهر العقاري لإنهاء عقد الوكالة.<br>وبما ذكر تحرر هذا العقد وتم التوقيع عليه بعد تلاوته على الحاضرين ووقعاه معنا.'},
+
+  /* ---------- توكيلات بصيغة البند الجاهز ---------- */
+  {id:'d_car', name:'توكيل إدارة سيارة', kind:'tawkil', fields:VEH_D,
+   body:(F) => `بخصوص السيارة رقم اللوحات: ${F('plate')} ماركة: ${F('make')} موديل: ${F('model')} لون: ${F('color')} سنة الصنع: ${F('year')} رقم الشاسيه: ${F('chassis')} رقم الموتور: ${F('engine')}، وذلك في قيادة وإدارة السيارة وكذلك إجراء جميع المعاملات والاتصالات مع كافة الجهات الحكومية والقطاع العام والخاص والبنوك فيما يتعلق بالسيارة وتسليم وتسلم كافة المستندات من أي جهة منها والتوقيع نيابة عني فيما يلزم والقيام بسداد ودفع أي رسوم أو مبالغ وتسويتها واستلام الباقي منها، وتسليم وتسلم الرخص واللوحات المعدنية وتنفيذ التعديلات والقرارات التي تصدر لصالح قانون المرور ومباشرة التجديد والتأمين على السيارة والتوقيع عني على الأرانيك والإنذارات ومحاضر المخالفات والحصول على الترخيص من الجهات المختصة، وإجمالاً التوقيع نيابة عني أمام جميع الجهات المختصة داخل جمهورية مصر العربية فيما يخص إدارة هذه السيارة.`,
+   deleg:DELEG_STD, delegDefault:true, closing:CLOSE_MINE},
+
+  {id:'d_bank', name:'توكيل بنكي', kind:'tawkil',
+   fields:[['scope','نطاق التوكيل',BANK_SCOPES],['account','رقم الحساب',null,{scope:[BANK_SCOPES[0]]}],['bank','اسم البنك',null,{scope:[BANK_SCOPES[0],BANK_SCOPES[1]]}],['branch','اسم الفرع',null,{scope:[BANK_SCOPES[0]]}]],
+   body:(F) => {
+     const sc = Math.max(0, BANK_SCOPES.indexOf(F('scope'))), one = sc === 0, all = sc === 2;
+     /* إضافة كلمة «بنك» قبل الاسم إذا لم تُكتب (مثل: القاهرة ← بنك القاهرة) */
+     const bk = (() => { const v = F('bank'); return v === '……' || /(^|\s)(ال)?(بنك|مصرف)/.test(v) ? v : 'بنك ' + v; })();
+     const head = one ? `وذلك على حسابي رقم ${F('account')} لدى ${bk} فرع ${F('branch')}، `
+       : sc === 1 ? `وذلك على جميع حساباتي القائمة أو التي تفتح مستقبلاً لدى ${bk} بجميع فروعه داخل جمهورية مصر العربية، `
+       : 'وذلك على جميع حساباتي القائمة أو التي تفتح مستقبلاً لدى جميع البنوك العاملة في جمهورية مصر العربية وفروعها، ';
+     const H = one ? 'حسابي' : 'حساباتي', B = all ? 'البنوك' : 'البنك';
+     return head + `وذلك في إجراء كافة المعاملات على ${H} بحيث يعتبر جميع ما يصدر باسمي كما لو كان صادراً مني شخصياً وألتزم بموجبه التزاماً كاملاً، وله حق النيابة عني في التوقيع على جميع العقود والمحررات والنماذج المختلفة التي يتطلب إتمام الإجراءات ب${B} التوقيع عليها مهما يكن نوعها أو مداها، والتوقيع على الشيكات والأوامر والأذونات والإيصالات وغيرها للصرف من ${H} لدى ${B}، وله حق تظهير الشيكات وغيرها من الأوراق التجارية نيابة عني، وقبض وتسلم جميع ما يكون مستحقاً لي قبل ${B} لأي سبب من الأسباب من مبالغ وأوراق مالية أو تجارية وبضائع وغيرها والتوقيع على المخالصات وإيصالات السداد وغيرها، وله الحق في إيداع أي شيء منها في ${H} أو ل${H} وشراء واسترداد الودائع والشهادات الاستثمارية واستلام بطاقة الصراف الآلي، وتحديث البيانات والاشتراك في الخدمات الإلكترونية واستلام بطاقات الخصم والائتمان وتفعيلها واستلام الرقم السري وإصدار كشوف الحساب، وبوجه عام فإن ما يصدر من الوكيل باسمي في علاقتي مع ${B} يكون نافذاً في حقي دون الحاجة إلى موافقة أو إقرار أو علم مني، وتوقيعه في هذا الصدد يلزمني بغير قيد أو شرط. كما أقر بأن توقيعي الموجود على أصل هذا التوكيل مطابق لتوقيعي لدى ${B} وتحت مسئوليتي وذلك دون أدنى مسئولية على البعثة أو ${B} في ذلك.`;
+   },
+   deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE},
+
+  /* ---------- توكيلات بموضوع يكتب يدويًا ---------- */
+  /* ---------- صيغ إضافية ---------- */
+  {id:'p_carbuy', name:'توكيل شراء وترخيص سيارات', kind:'tawkil', fields:[],
+   body:() => 'وذلك في شراء جميع أنواع السيارات والتوقيع على عقد البيع النهائي أمام مصلحة الشهر العقاري، وتجديد ترخيصها ونقل ملكيتها باسمي في المرور التابعة له، والتعامل مع الإدارة العامة للمرور وجميع وحدات مرور السيارات الملاكي ونقل ملكيتها وتجديدها وترخيصها لجميع أنواع السيارات الملاكي، واستلام اللوحات وتسليمها، وتمثيلي أمام الجهات الحكومية وغير الحكومية. ولا يسري هذا التوكيل بشأن السيارات المتعلقة بذوي الإعاقة.',
+   deleg:DELEG_STD, delegDefault:false, closing:CLOSE_T},
+
+  {id:'m_company', name:'توكيل عام تأسيس وتعديل وفسخ وتمثيل شركات', kind:'tawkil', fields:[],
+   body:() => 'وذلك في التوقيع نيابة عني على عقود تأسيس الشركات وملاحق التعديل وتوقيع قرارات الشركاء والدخول في شركات قائمة وزيادة رأس المال أو تخفيضه وتعيين المدراء وعزلهم ودخول وخروج شركاء واستخراج السجلات التجارية وتجديدها وفتح فروع للشركة وتصفيتها وتصفية الشركات والتوقيع فيما يتطلب ذلك في جمهورية مصر العربية وللوكيل الحق في سبيل ذلك في توقيع وتقديم جميع الطلبات والمستندات اللازمة إلى كافة الهيئات والوزارات والإدارات المختصة بما في ذلك الإدارة العامة للشركات والهيئة العامة للرقابة المالية والهيئة العامة للاستثمار والمناطق الحرة ووزارات التجارة والداخلية والخارجية والصناعة والعدل ومكاتب وإدارات السجل التجاري والشهر العقاري ومصالح الجمارك ومصلحة الشركات والهيئة العامة للتأمينات الاجتماعية والهيئة العامة للصادرات والواردات وسجل الموردين والوكلاء التجاريين والغرف التجارية ومصلحة الضرائب. كما أن له الحق في التوقيع نيابة عني على ما ذكر أعلاه أمام الشهر العقاري والهيئة العامة للاستثمار والقلم التجاري بالمحاكم وبصفة عامة فإن للوكيل الحق في تمثيلي أمام كافة الجهات الحكومية والقيام بتوقيع وتقديم واستلام جميع المستندات اللازمة لنشر وقيد وتسجيل الشركات طبقًا لأحكام القانون وتمثيلي أمام مأموريات التوثيق ومكاتبها من إثبات التاريخ والتصديق على كافة أنواع العقود ولجان الخبراء في كافة الإجراءات من تقديم التقارير والاطلاع على الملفات والمحاسبة والطعن في التقارير ولجان الطعن والتصالح وتقديم المذكرات والمناقشة وتسليم واستلام جميع الأوراق والمستندات الخاصة بالشركات وغيرها وكذلك تمثيلي أمام كافة مكاتب الخبراء وتوثيق المستندات والعقود بالقلم التجاري بالمحاكم والوزارات والأجهزة والمصالح الحكومية والنقابات المهنية والإدارية وله الحق في إجراء التعديلات التي يراها في تلك الأوراق وكذلك إجراء التعديلات التي تراها الجهات المقدم لها وله حق التوقيع أمام هيئة التأمينات الاجتماعية والشركة المصرية للاتصالات وشركات توزيع كهرباء مصر والاتحاد العام لمقاولي التشييد والبناء وسجل المتعاملين مع الجمارك ونقابة المهندسين واستلام شهادات السجل الهندسي.',
+   deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE},
+
+  {id:'m_customs', name:'توكيل تخليص جمركي للسيارات', kind:'tawkil',
+   fields:[['make','ماركة السيارة'],['year','سنة الصنع'],['color','لون السيارة'],['chassis','رقم الشاسيه'],['engine','رقم الموتور']],
+   body:(F) => `بخصوص السيارة ماركة: ${F('make')} سنة الصنع: ${F('year')} اللون: ${F('color')} رقم الشاسيه: ${F('chassis')} رقم الموتور: ${F('engine')}، وذلك في تمثيلي والتعامل نيابة عني مع مصلحة الجمارك والموانئ بكافة أنواعها بجمهورية مصر العربية وجميع الجهات الحكومية وشركات الشحن والتوكيلات الملاحية، واتخاذ كافة الإجراءات الإدارية والقانونية اللازمة للتخليص الجمركي وإصدار الإفراج الجمركي واستلام السيارة وللوكيل استلام أذون التسليم من جميع التوكيلات الملاحية، والتوقيع على إقرار القيمة الجمركية وسداد الرسوم الجمركية والتأمينات بكافة أنواعها، واستلام السيارة من المخازن والمستودعات وتمثيلي والتعامل نيابة عني مع الهيئة العامة للرقابة على الصادرات والواردات وجميع إدارات المرور وإصدار واستلام اللوحات المعنية وترخيص السيارة واستلام رخص الملكية وسداد الرسوم المستحقة والتأمينات بكافة أنواعها والتعامل أمام جميع الجهات الحكومية والرسمية المعنية في هذا الشأن والتوقيع نيابة عني إذا لزم الأمر على أية مستندات في هذا الشأن.`,
+   deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE},
+
+  {id:'m_escort', name:'توكيل خاص مرافق', kind:'tawkil', fields:[['unit','عنوان الوحدة السكنية']],
+   body:(F) => `وذلك في إنهاء إجراءات تركيب جميع المرافق من غاز وكهرباء ومياه وصرف صحي وتليفون وخدمة الإنترنت للوحدة السكنية الكائنة في: ${F('unit')}، والتوقيع على جميع الأوراق الخاصة بذلك أمام جميع الجهات المختصة.`,
+   req:['unit'], deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE},
+
+  {id:'m_marriage', name:'توكيل خاص بالزواج', kind:'tawkil',
+   fields:[['spouse','اسم الطرف الآخر (الزوجة / الزوج)'],['seg','جنسية الطرف الآخر',SPOUSE_NAT],['snat','الجنسية',null,{seg:[SPOUSE_NAT[1]]}],
+           ['snid','الرقم القومي للطرف الآخر',null,{seg:[SPOUSE_NAT[0]]}],['spass','رقم جواز سفر الطرف الآخر',null,{seg:[SPOUSE_NAT[1]]}],
+           ['smother','اسم والدة الطرف الآخر'],['saddr','محل إقامة الطرف الآخر']],
+   /* بيانات هوية الطرف الآخر؛ الرجل: «عقد قراني على»، المرأة: «عقد زواجي من» (المذهب الحنفي المعمول به) */
+   body:(F,c,g) => {
+     const eg = F('seg') !== SPOUSE_NAT[1];
+     const id = eg ? `الجنسية: ${g('مصرية','مصري')} رقم قومي: ${F('snid')}` : `الجنسية: ${F('snat')} جواز سفر رقم: ${F('spass')}`;
+     return `وذلك في ${g('عقد قراني على','عقد زواجي من')}: ${F('spouse')} ${id} ${g('واسم والدتها','واسم والدته')}: ${F('smother')} ${g('والمقيمة','والمقيم')}: ${F('saddr')}، أمام المأذون الشرعي، والتوقيع نيابة عني على جميع المستندات والقسائم الخاصة بذلك واستلامها.`;
+   },
+   req:['spouse','snat','snid','spass','smother','saddr'],
+   noQual:true, noRevoke:true, deleg:null, closing:CLOSE_MINE},
+
+  {id:'m_divorce', name:'توكيل خاص بالطلاق', kind:'tawkil',
+   fields:[['spouse','اسم الطرف الآخر (الزوجة / الزوج)'],['seg','جنسية الطرف الآخر',SPOUSE_NAT],['snat','الجنسية',null,{seg:[SPOUSE_NAT[1]]}],
+           ['snid','الرقم القومي للطرف الآخر',null,{seg:[SPOUSE_NAT[0]]}],['spass','رقم جواز سفر الطرف الآخر',null,{seg:[SPOUSE_NAT[1]]}],
+           ['smother','اسم والدة الطرف الآخر'],['saddr','محل إقامة الطرف الآخر'],['ttype','نوع الطلقة',TALAQ_TYPES],['dukhul','قبل / بعد الدخول',DUKHUL]],
+   /* الزوج: «طلاق زوجتي»، الزوجة: «إنهاء إجراءات طلاقي من» */
+   body:(F,c,g) => {
+     const eg = F('seg') !== SPOUSE_NAT[1];
+     const id = eg ? `الجنسية: ${g('مصرية','مصري')} رقم قومي: ${F('snid')}` : `الجنسية: ${F('snat')} جواز سفر رقم: ${F('spass')}`;
+     return `وذلك في ${g('طلاق زوجتي','إنهاء إجراءات طلاقي من')}: ${F('spouse')} ${id} ${g('واسم والدتها','واسم والدته')}: ${F('smother')} ${g('والمقيمة','والمقيم')}: ${F('saddr')}، ${F('ttype')} ${F('dukhul')}، أمام المأذون الشرعي، والتوقيع نيابة عني على جميع المستندات والقسائم الخاصة بذلك واستلامها.`;
+   },
+   req:['spouse','snat','snid','spass','smother','saddr','ttype','dukhul'],
+   noQual:true, noRevoke:true, deleg:null, closing:CLOSE_MINE},
+
+  {id:'m_edu', name:'توكيل خاص بالولاية التعليمية', kind:'tawkil', maleOnly:true, qualForce:'minor', fields:[],
+   /* بيانات الأبناء تُكتب في «صفة الموكل» (بصفته الولي الطبيعي على...) ويُحال إليها هنا */
+   body:(F, c, g, spec) => {
+     const it = ((spec && spec._q && spec._q.items) || []), one = it.length === 1, girl = one && it[0].rel === 'ابنة';
+     return `وذلك في التعامل مع كافة الجهات الحكومية وغير الحكومية ومع الجامعات والمدارس الحكومية والخاصة ووزارة التعليم العالي ووزارة التربية والتعليم وجميع المدارس والمعاهد الأزهرية ودور الحضانة سواء للتسجيل أو النقل، والتعامل مع كافة الإدارات التعليمية في جميع أنحاء الجمهورية، وللوكيل الحق في الولاية التعليمية ${one ? (girl ? 'لابنتي القاصرة المذكورة' : 'لابني القاصر المذكور') : 'لأبنائي القصر المذكورين'} والتعامل مع جميع المصالح الحكومية وغير الحكومية وجميع المدارس والإدارات الحكومية والخاصة داخل وخارج جمهورية مصر العربية، واستلام وتسليم وتقديم جميع الأوراق ${one ? (girl ? 'الخاصة بها' : 'الخاصة به') : 'الخاصة بهم'}، وسداد واسترداد جميع الرسوم ${one ? (girl ? 'الخاصة بها' : 'الخاصة به') : 'الخاصة بهم'}، والتوقيع على ما يلزم لذلك من أوراق وجميع ما تلزمه الولاية التعليمية.`;
+   },
+   deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE},
+
+  {id:'m_army', name:'توكيل خاص بالتجنيد', kind:'tawkil', maleOnly:true,
+   fields:[['region','منطقة التجنيد المختصة',ARMY_REGIONS],['regionOther','اسم منطقة التجنيد',null,{region:['أخرى']}]],
+   body:(F) => `وذلك في التعامل مع ${armyRegion(F)} وجميع إدارات ومناطق التجنيد والتعبئة وكذلك هيئة التنظيم والإدارة (القوات المسلحة)، وتقديم واستلام المستندات الخاصة بي والتوقيع نيابة عني واتخاذ ما يلزم من إجراءات لإنهاء الموقف التجنيدي الخاص بي، واستخراج واستلام شهادات الإعفاء المؤقتة والنهائية والتأجيل من الخدمة العسكرية وشهادة المعاملة التجنيدية وبدل فاقد شهادة الخدمة العسكرية، واستلام جميع المراسلات والمستندات الخاصة بي واستخراج أية مستندات أو شهادات مطلوبة لهذا الغرض من السلطات المصرية وتقديمها، وكذلك الحضور نيابة عني أمام النيابة العسكرية والمحكمة العسكرية للجنح المختصة في دعوى التخلف عن أداء الخدمة العسكرية الخاصة بي -إن وجدت- وإنهاء كافة الإجراءات القضائية المتعلقة بها والتوقيع بدلاً عني على الإعلان بالحكم المصدق عليه، والحضور عني أمام الإدارة العامة للأدلة الجنائية لاعتماد واستلام الفيش الجنائي، وله الحق في استخراج واستلام شهادة التحركات الخاصة بي من مصلحة الجوازات والهجرة والجنسية، والتوقيع على ما يلزم لكل ذلك.`,
+   req:['region','regionOther'], deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE},
+
+  ...[['m_special','توكيل خاص فارغ']]
+    .map(([id,name]) => ({id, name, title: id==='m_special' ? 'توكيل خاص' : undefined, kind:'tawkil', free:true, fields: [],
+      body:(F,c) => `وذلك في ${c}`,
+      deleg:DELEG_STD, delegDefault:false, closing:CLOSE_MINE})),
+
+  /* ---------- إقرارات ---------- */
+  {id:'g_revoke', name:'إقرار بإلغاء توكيل', kind:'revoke',
+   /* جهة إصدار التوكيل الملغى: مكتب توثيق (رقم وحرف وسنة) أو بعثة دبلوماسية/قنصلية (رقم وسنة) */
+   fields:[['rkind','نوع التوكيل الملغى',['الخاص','العام']],['rsrc','جهة إصدار التوكيل',REV_SRC],
+           ['rnum','رقم التوكيل'],['rletter','حرف (إن وُجد)',null,{rsrc:[REV_SRC[0]]}],['ryear','لسنة'],
+           ['roffice','اسم مكتب التوثيق',null,{rsrc:[REV_SRC[0]]}],['rmission','اسم البعثة (مثال: سفارة جمهورية مصر العربية في لاهاي)',null,{rsrc:[REV_SRC[1]]}],['rdate','بتاريخ'],
+           ['dpOffice','مكتب الإيداع بالشهر العقاري (اختياري)',null,{rsrc:[REV_SRC[1]]}],['dpNum','رقم الإيداع (اختياري)',null,{rsrc:[REV_SRC[1]]}],['dpDate','تاريخ الإيداع (اختياري)',null,{rsrc:[REV_SRC[1]]}]],
+   body:(F) => F('rsrc') === REV_SRC[1]
+     ? `وأقر بإلغاء التوكيل (${F('rkind')}) رقم ${F('rnum')} لسنة ${F('ryear')} الصادر مني أمام ${F('rmission')} بتاريخ ${F('rdate')}${F('dpOffice') !== '……' ? `، والمودع لدى مكتب ${F('dpOffice').replace(/^مكتب\s+/, '')} برقم ${F('dpNum')} بتاريخ ${F('dpDate')}` : ''}.`
+     : `وأقر بإلغاء التوكيل (${F('rkind')}) رقم ${F('rnum')}${F('rletter') !== '……' ? ' حرف ' + F('rletter') : ''} لسنة ${F('ryear')} مكتب توثيق ${F('roffice').replace(/^(ب?مكتب\s+(ال)?توثيق\s*)/, '')} بتاريخ ${F('rdate')}، الصادر مني.`,
+   opt:['rletter','dpOffice','dpNum','dpDate'],
+   staffOnly:['dpOffice','dpNum','dpDate'],   // تُملأ في برنامج السفارة فقط
+   /* بيانات الإيداع اختيارية؛ لو كُتب أي منها تُستكمل كلها */
+   check:(sp) => { if(sp.rsrc !== REV_SRC[1]) return []; const k = [['dpOffice','مكتب الإيداع بالشهر العقاري'],['dpNum','رقم الإيداع'],['dpDate','تاريخ الإيداع']], f = k.filter(([x]) => String(sp[x] || '').trim());
+     return f.length && f.length < 3 ? k.filter(([x]) => !String(sp[x] || '').trim()).map(([, l]) => l) : []; },
+   body2:() => 'وأقر بأن هذا التوكيل المطلوب إلغاؤه ليس صادراً لصالح الوكيل وليس منصوصاً فيه على عدم إلغائه إلا بموافقة الوكيل أو الطرفين، وأنه إذا ظهر غير ذلك يعتبر هذا الإلغاء كأن لم يكن، وأتعهد بإخطار الوكيل بهذا الإلغاء.',
+   deleg:null, closing:CLOSE_IQ},
+
+  ...[['m_iq','إقرار فارغ'],['m_iq_nomarr','إقرار عدم زواج'],['m_iq_marr','إقرار باستمرار وجدية الزواج']]
+    .map(([id,name]) => ({id, name, title: id==='m_iq' ? 'إقرار' : undefined, kind:'iqrar', free:true, fields:[], body:(F,c) => `وأقر بأن ${c}`, deleg:null, closing:CLOSE_IQ})),
+
+  /* إقرار الأرملة / المطلقة */
+  {id:'m_iq_nomarr2', name:'إقرار عدم زواج بعد وفاة الزوج أو الانفصال', kind:'iqrar', femaleOnly:true,
+   fields:[['xstatus','الحالة',['— اختر —','وفاة الزوج','الطلاق']],['xname','اسم الزوج السابق']],
+   body:(F) => F('xstatus') === 'الطلاق' ? `وأقر بأنني ما زلت مطلقة من زوجي/ ${F('xname')} ولم أتزوج منذ طلاقي وحتى تاريخه.` : `وأقر بأنني لم أتزوج منذ وفاة زوجي/ ${F('xname')} وحتى تاريخه.`,
+   req:['xstatus','xname'], deleg:null, closing:CLOSE_IQ},
+
+  {id:'m_iq_support', name:'إقرار إعالة', kind:'iqrar',
+   fields:[['employer','جهة العمل في بلد الإقامة'],['drel','صلة القرابة بالمعال',DEP_REL],['drelOther','صلة القرابة',null,{drel:['أخرى']}],['dname','اسم المعال'],['dpass','رقم جواز سفر المعال']],
+   body:(F) => { const r = F('drel') === 'أخرى' ? F('drelOther') : F('drel'); return `وأقر بأنني أعمل لدى ${F('employer')}، وأنني العائل الوحيد ${/^ال/.test(r) ? 'ل' + r.slice(1) : 'ل' + r}/ ${F('dname')} (جواز سفر رقم: ${F('dpass')}).`; },
+   req:['employer','drel','drelOther','dname','dpass'], deleg:null, closing:CLOSE_IQ},
+
+  {id:'m_iq_travel', name:'إقرار بالموافقة على سفر أفراد العائلة', kind:'iqrar', maleOnly:true,
+   fields:[...[1,2,3,4,5,6].flatMap(i => { const c = i > 1 ? {filled:`f${i-1}n`} : null; return [[`f${i}r`, `صفة الفرد ${i}`, FAM_REL, c], [`f${i}n`, `اسم الفرد ${i}`, null, c], [`f${i}p`, `رقم جواز سفر الفرد ${i}`, null, c]]; }),
+           ['dest','الدولة المسافر إليها'],['purpose','الغرض من السفر']],
+   body:(F) => {
+     const ms = []; for(let i = 1; i <= 6 && F(`f${i}n`) !== '……'; i++) ms.push({r:F(`f${i}r`), n:F(`f${i}n`), p:F(`f${i}p`)});   // الأفراد المتتاليون فقط (الخانات المخفية لا تُطبع)
+     const list = ms.length ? ms.map(m => `${m.r}/ ${m.n} (جواز سفر رقم: ${m.p})`).join('، و') : '……';
+     return `وأقر بالموافقة على سفر: ${list} إلى ${F('dest')} بغرض ${F('purpose')}، وأتعهد بكوني مسئولًا عنهم خلال مدة إقامتهم، كما أتعهد بعودتهم إلى جمهورية مصر العربية بعد انتهاء مدة التأشيرة الخاصة بهم.`;
+   },
+   check:(sp) => { const e = []; for(let i = 1; i <= 6 && (i === 1 || String(sp['f'+(i-1)+'n'] || '').trim()); i++){ const r = String(sp['f'+i+'r'] || ''), n = String(sp['f'+i+'n'] || '').trim(), pp = String(sp['f'+i+'p'] || '').trim();
+       if(i === 1 && !n) e.push('اسم الفرد 1'); if(n && (!r || r.startsWith('—'))) e.push(`صفة الفرد ${i}`); if(n && !pp) e.push(`رقم جواز سفر الفرد ${i}`); } return e; },
+   req:['dest','purpose'], deleg:null, closing:CLOSE_IQ}
+];
+/* ترتيب القائمة */
+const TYPE_ORDER = ['m_special','g_general','g_general_bank','g_courts','m_marriage','m_divorce','m_army','m_company','m_customs','d_car','g_carsale','d_bank','m_escort','m_edu','g_apt','g_marital','g_tax','g_case','g_contract',
+  'm_iq','m_iq_nomarr2','g_revoke','m_iq_travel','m_iq_support'];
+TYPES.forEach(t => { if(!TYPE_ORDER.includes(t.id)) t.hidden = true; });   // صيغ إضافية محفوظة (للسجلات القديمة) وغير معروضة
+TYPES.sort((a, b) => { const ia = TYPE_ORDER.indexOf(a.id), ib = TYPE_ORDER.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); });
+/* إظهار الخانة حسب قيمة خانة أخرى */
+const fieldShown = (f, spec) => !f[3] || Object.entries(f[3]).every(([k, vals]) => k === 'filled' ? !!String((spec || {})[vals] || '').trim() : vals.includes((spec || {})[k]));
+const typeById = id => TYPES.find(t => t.id === id) || TYPES.find(t => t.id === 'm_special');
+const hasAgents = t => t.kind === 'tawkil' || t.kind === 'contract';   // إلغاء التوكيل لا يأخذ بيانات الموكل إليه
+/* «لا يجوز الإلغاء إلا بحضور الطرفين» له أثر فقط إذا كانت الوكالة لصالح الوكيل أو الغير (م 715/2 مدني) – مثل البيع للنفس أو للغير؛ ويبقى في الخاص الفارغ لأن موضوعه مفتوح */
+const NOREVOKE_OK = {g_carsale:1, g_apt:1, m_special:1, m_company:1, g_general:1, g_general_bank:1};
+const hasNoRevokeOpt = t => t.kind === 'tawkil' && !!NOREVOKE_OK[t.id];
+const hasQual = t => (t.kind === 'tawkil' || t.kind === 'contract') && !t.noQual;
+const TYPE_GROUPS = [
+  ['توكيلات', t => t.kind==='tawkil' || t.kind==='contract'],
+  ['إقرارات', t => t.kind==='iqrar' || t.kind==='revoke']
+];
+
+/* ===== نص الموضوع الافتراضي (قابل للتعديل) ===== */
+const htmlToText = h => String(h).replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]+>/g, '');
+function defaultClause(t, spec, gender){
+  const g = (m, w) => gender === 'f' ? w : m;
+  const F = k => { const v = (spec && String(spec[k] || '').trim()) || ''; return v && !v.startsWith('—') ? (DATE_F[k] ? dmy(v) : arNum(k, v)) : '……'; };
+  return htmlToText(t.body(F, '', g, spec || {}));
+}
+const sameText = (a, b) => String(a || '').replace(/\s+/g, ' ').trim() === String(b || '').replace(/\s+/g, ' ').trim();
+
+/* ===== الرقم القومي المصري ===== */
+const GOV = {'01':'القاهرة','02':'الإسكندرية','03':'بورسعيد','04':'السويس','11':'دمياط','12':'الدقهلية','13':'الشرقية','14':'القليوبية','15':'كفر الشيخ','16':'الغربية','17':'المنوفية','18':'البحيرة','19':'الإسماعيلية','21':'الجيزة','22':'بني سويف','23':'الفيوم','24':'المنيا','25':'أسيوط','26':'سوهاج','27':'قنا','28':'أسوان','29':'الأقصر','31':'البحر الأحمر','32':'الوادي الجديد','33':'مطروح','34':'شمال سيناء','35':'جنوب سيناء','88':'خارج جمهورية مصر العربية'};
+function parseNID(n){
+  n = String(n || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
+  if(!/^[23]\d{13}$/.test(n)) return null;
+  const y = (n[0] === '2' ? 1900 : 2000) + +n.slice(1,3), m = +n.slice(3,5), d = +n.slice(5,7);
+  const dt = new Date(Date.UTC(y, m-1, d));
+  if(dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m-1 || dt.getUTCDate() !== d) return null;
+  if(dt > new Date()) return null;
+  const gov = GOV[n.slice(7,9)];
+  if(!gov) return null;
+  const abroad = n.slice(7,9) === '88';
+  return { nid:n, dob:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`, pob: abroad ? '' : gov, abroad, gender: (+n[12]) % 2 ? 'm' : 'f' };
+}
+
+/* ===== أدوات مشتركة لعرض المحرر ===== */
+// النسر (من حزمة flag-icons – رخصة MIT) يُستخدم شعارًا افتراضيًا ما لم ترفع البعثة شعارها
+const EAGLE = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIyNjIgMTM4IDExNiAxNzgiPiAgPGcgZmlsbD0iI2ZmZiIgc3Ryb2tlPSIjMDAwIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtNDApc2NhbGUoLjgpIj4KICAgIDxwYXRoIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS4zIiBkPSJtNDUwLjggMzAyLjQgNjguNSA2My42LTQuOS0xMTUuNWMtLjctMTcuNS0xNS45LTEzLjUtMjctNy4yLTExLjEgNy4yLTI0IDcuMi0zNy40IDIuNS0xMy41IDQuNy0yNi4zIDQuNy0zNy40LTIuNS0xMS02LjMtMjYuMy0xMC4zLTI3IDcuMkwzODAuNyAzNjZ6Ii8+CiAgICA8cGF0aCBpZD0iZWctYSIgZmlsbD0iIzAwMCIgc3Ryb2tlPSJub25lIiBkPSJtMzkzLjUgMjQ2LjUtNC44IDExMi4zLTggNy4yIDQuOS0xMTUuNWEyNCAyNCAwIDAgMSA3LjktNG05LjYgOC00IDk0LTggOC4yIDQuOC0xMDguNWMxLjYgMS42IDYuMyA1LjUgNy4yIDYuM204LjcgNy4yLTMuMSA3OC40LTYuNSA2LjMgNC04OS40YzEuNiAxLjUgNC44IDMuOCA1LjYgNC43bTkuNSA0LTMuMSA2Ni44LTYuMyA1LjEgMy4xLTc0LjNjMS42LjcgNC43IDIuNCA2LjMgMi40bTguOCAwLTIuMyA1NS43LTYuNSA2LjMgMi41LTYxLjNjMS41IDAgNS42IDAgNi4zLS43Ii8+CiAgICA8dXNlIHhsaW5rOmhyZWY9IiNlZy1hIiB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiB0cmFuc2Zvcm09Im1hdHJpeCgtMSAwIDAgMSA5MDAgMCkiLz4KICAgIDxwYXRoIGZpbGw9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS4xIiBkPSJtNDUzLjIgMzE1IDkuNiA0My44LTMuMiAzLjItMy4zLTIuNS01LjQtMzkgMi4zIDM5LTMuMiA0LTMuMS00IDIuMy0zOS01LjUgMzktMy4zIDIuNS0zLjItMy4yIDkuNi00My43aDYuNHoiLz4KICAgIDxnIGlkPSJlZy1iIiBmaWxsPSJub25lIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuMyI+CiAgICAgIDxwYXRoIGZpbGw9IiNmZmYiIHN0cm9rZS13aWR0aD0iMS4yIiBkPSJtNDI4LjUgMjk1LjgtMTkuMSA2Ny43IDI2LjMgNCAxMS4xLTUwLjl6Ii8+CiAgICAgIDxwYXRoIGQ9Im00MjIuMiAzMTkgMi4zIDUuNSAxMi40LTExLjgiLz4KICAgICAgPHBhdGggZD0ibTQzMC44IDMwNSAyLjYgMjQuMyA3LjktMTAuNG0tMy4yIDQgNC4zIDE1bTEuNy01LjUtOC43IDEzLjJtMi43IDEzLjItMi44LTEzLjItMi40LTEzLjQtNS45IDcuOS0yLjUtOS4xLTguMiA4LjQgNC4xIDE1LjIgNS44LTkuNCAzLjEgOS42IDYtOS4yIi8+CiAgICAgIDxwYXRoIGQ9Im00MTUgMzYyIDUuMy03LjUgMy40IDExLjUgNC44LTggMy4xIDkuNiIvPgogICAgPC9nPgogICAgPHVzZSB4bGluazpocmVmPSIjZWctYiIgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdHJhbnNmb3JtPSJtYXRyaXgoLTEgMCAwIDEgOTAwIDApIi8+CiAgICA8ZyBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS4zIj4KICAgICAgPHBhdGggc3Ryb2tlLXdpZHRoPSIyLjQiIGQ9Ik00NTAgMzkzLjhjMjAgMCAzOS0xLjYgNTAuMi00LjcgNC43LS45IDQuNy0zLjMgNC43LTYuNSA0LjgtMS42IDIuNC03LjIgNS43LTcuMi0zLjQgMS00LTUuNS04LTQuNyAwLTUuNi01LjctNi4zLTEwLjQtNC43LTkuNSAzLjEtMjYuMyAzLjktNDIuMiAzLjktMTYtLjgtMzIuNi0uOC00Mi4yLTQtNC43LTEuNS0xMC4zLS44LTEwLjMgNC44LTQtLjgtNC43IDUuNi04IDQuNyAzLjMgMCAuOCA1LjcgNS42IDcuMiAwIDMuMiAwIDUuNiA0LjggNi41IDExIDMuMSAzMC4yIDQuNyA1MC4xIDQuNyIvPgogICAgICA8cGF0aCBkPSJNNDIyLjkgMzYzLjVjNi40LjkgMTMuNiAxLjYgMTkuMi45IDMuMiAwIDUuNSA1LjUtLjkgNi4zLTUuNS43LTE0LjMgMC0xOS0uOGEyMzEgMjMxIDAgMCAxLTE4LjQtNGMtNS42LTIuNC0xLjYtNyAxLjYtNi40YTEwNSAxMDUgMCAwIDAgMTcuNSA0bTU0LjIgMGMtNi40LjktMTMuNiAxLjYtMTkgLjktMy40IDAtNS43IDUuNS43IDYuMyA1LjYuNyAxNC4zIDAgMTktLjggNC0uOCAxMi44LTIuMyAxOC40LTQgNS42LTIuNCAxLjYtNy0xLjYtNi40YTEwNSAxMDUgMCAwIDEtMTcuNSA0Ii8+CiAgICAgIDxwYXRoIGQ9Ik00MDMgMzYwLjRjLTQuOC0uOS03IDQuNy01LjUgNy45LjctMS42IDQtMS42IDQuNy0zLjIuOS0yLjQtLjctMi40LjktNC43em0xOS4yIDE0LjdjMC0zLjIgMy4xLTIuOCAzLjEtNiAwLTEuNS0uOC00LTIuNC00YTMuNCAzLjQgMCAwIDAtMy4yIDMuMmMtLjcgMy4xIDIuNSAzLjYgMi41IDYuOG0yMi43LTkuMWM0LjcgMCA0LjIgNi4zIDIgOS41IDAtMi4zLTQtMy4yLTQtNC44IDAtMi40IDMuNi0yLjQgMi00LjdtNTItNS42YzQuOS0uOSA3LjIgNC43IDUuNiA3LjktLjctMS42LTQtMS42LTQuNy0zLjItLjktMi40LjctMi40LS45LTQuN000NzggMzc1YzAtMy4yLTMuMi0yLjgtMy4yLTYgMC0xLjUuOC00IDIuNC00YTMuNCAzLjQgMCAwIDEgMy4yIDMuMmMuNyAzLjEtMi41IDMuNi0yLjUgNi44em0tMjMtOWMtNC43IDAtNC4yIDYuMy0yIDkuNSAwLTIuMyA0LTMuMiA0LTQuOCAwLTIuNC0zLjYtMi40LTItNC43Ii8+CiAgICAgIDxwYXRoIHN0cm9rZS13aWR0aD0iLjkiIGQ9Ik00MDQuNyAzNjJjMS42IDAgNCAuNyA0LjcgMS42em03LjkgMi40Yy44IDAgNCAuNyA1LjUgMS42em0yOC42IDMuMmMtMS41IDAtNC43IDAtNS41LjdsNS41LS44em0tOC43IDBjLS45LS45LTQtLjktNS42IDB6bTYyLjgtNS42YTggOCAwIDAgMC00LjcgMS42em0tNy44IDIuNGMtMSAwLTQgLjctNS42IDEuNnptLTI4LjcgMy4yYzEuNSAwIDQuNyAwIDUuNi43bC01LjYtLjh6bTguNyAwYy45LS45IDQtLjkgNS42IDB6Ii8+CiAgICAgIDxnIGZpbGw9IiMwMDAiIHN0cm9rZT0ibm9uZSI+CiAgICAgICAgPHBhdGggZD0iTTQwMy4zIDM3NC42cS0uOC0uMy0uNi0xIC4zLTEgMS0uOGMuNCAwIC45LjYuOS44bC0uNC43LS4yLjFxLS4xLjMtLjcuMm01NSAzLjlxLS40LS4yLS42LS43YzAtLjQuNi0xIDEtMWwuOC40cS41LjYtLjEgMS4yLS41LjMtMS4xIDB6bS4zIDIuNXEtLjUtLjItLjYtLjh0LjUtLjlsLjQtLjIuNC4ycS42LjIuNy44IDAgLjUtLjcuOC0uNC4zLS43IDB6Ii8+CiAgICAgICAgPHBhdGggZD0iTTQwNy44IDM3MHEtLjcuMS0xLjIuNmMtLjYuMS0xLjQuNS0yIDAtLjYtLjEtMS40IDAtMS41LjguMS43IDEgMSAxLjYuNi40LS41IDEuNS0uOSAxLjcgMC0uNS44LS40IDEuNy0uOCAyLjRxLS4xLjctLjUgMS4zLS44IDAtMS40LjNhMiAyIDAgMCAwLTEuNi44cS0uNy45LS45IDJjLjEuNiAxIC44IDEuNi45bDIgLjYgMy4yLjkgNC44IDEuMS41LjFjLjcuMiAxLS41IDEtMWwxLTMuNmMuMi0uNS41LTEuNS0uNC0xLjNxLS43LjYtMS42LjhjLS45IDAtLjQgMSAwIDEuM3EwIDEtLjUgMS44LS45LjMtMS44LS4yYy0uNSAwLTEuNy0uMy0xLjItMWwuNS0xLjguNS0yYy0uNC0uNy0xIC4zLTEuNS40cy0xLjYuMy0xIDFjLjYuNC4yIDEuMSAwIDEuNyAwIC43LS44IDEtMS40LjctLjYgMC0xLjUtLjUtMS0xLjFsLjUtMS44LjctMnEwLTEgLjYtMS44YzAtLjcuNS0xLjMuNS0ycTAtLjQtLjQtLjR6bS0zLjcgNy4zaC4zcS4zLjMgMCAuNmwtLjMuMnEtLjcgMC0uNi0uM2wuMy0uM3ptLTEgNXEtLjctLjUuMy0xLjMuNC0uMy45LjEuOS42IDAgMS4zLS4yLjMtLjUuMnQtLjctLjJ6bTMgMWExIDEgMCAwIDEtLjYtMS4xcS4xLS42LjktLjUuOS0uMS45LjcgMCAuNS0uMy43em04OS4yIDBxLS4zLS4xLS4zLS41IDAtLjYuOC0uOS45LS41IDEuMi4yLjUuOC0uMSAxLjItLjIuNC0uOC4zLS43IDAtLjgtLjJ6bS04NSAxLjJxLS42LS4xLS42LS44IDAtLjQuMi0uNmwuNi0uMi42LjFxLjguNi4zIDEuMnQtMS4yLjN6bTIxLjggMS0uMi0uM3EwLS45LjItMS43bC4yLTEuNS40LTIuOHEwLS44LjItMS40IDAtMS4yLjItMi4yYzAtLjMuMy0xIC42LS42cS42LjggMS40IDEuNWMuNC4zIDAgLjctLjMuOHEtLjYuMy0uNSAxbC0uMiAxLjItLjIgMi0uMSAxLjgtLjIgMS4ycS4xLjctLjQgMS4xLS42LjMtMS0uMXptMjkuNy05LjgtMS4zIDEuMmMtLjYuNS41LjcuNiAxLjFxLjMuOS4yIDEuOC4zLjkuMiAxLjdjMCAuNy0uOC41LTEuMi45cS0uNi40LTEgMWwtLjQgMS42YzAgLjUtLjMgMSAwIDEuNGwuMS4yaC41bDEuNS0uMSAzLjctLjMgMi4yLS4yYy42LjEuOS0uNS45LTEtLjQtLjctLjEtMS40LS40LTJsLS4yLTIuMmMwLS42LS43LS44LTEtLjRsLTEuMi45Yy0uMy42LjYuNi44IDFsLjEgMS41Yy4xLjYtLjUuNi0xIC43cS0uOS40LTEuNS0uMy0uMi0uNy0uMi0xLjVsLS4zLTIuNy0uMy0zLjJjMC0uNS0uMS0xLjItLjgtMS4xbS0uNiA4LjJoLjN2LjhsLS4zLjEtLjQuMWgtLjJxLS4zLS4zLjEtLjh6bS0zMC05LjJjLS4zIDAtLjguNy0xLjIuNi0uOS4xLS44IDEtLjEgMS4zdi44Yy4xLjgtLjQgMS41LS4zIDIuM2wtLjMgMi42cS0uNCAxLjQtLjQgMi43Yy0uMS44LS43LjUtMS4yLjN2LTFxMC0xLjItMS4yLTEuMi0xLS4xLS44LTEuMS42LS40IDEuNS0uM2MxIC4yLjktMS4xLjQtMS42cy0xLjItMS0xLjQtMS42cTAtMS4zLTEuMi0yLjFjLTEuMS0uMS0yIC44LTIuMyAxLjhxLS44IDAtMS40LjRjLS43LjItMS43IDEuNC0uNyAxLjkuNS4xIDIuMi41IDEuNCAxLjJxLS43IDEtMS45LjZjLS43IDAtMS41LS40LTEuNS0xLjJxMC0xLjItLjQtMi4zYy0uMi0uOC0xLjEtLjYtMS4yLjJxLTEgMS0uMSAyIC4zIDEuMi0uMyAyLjJjLS4yIDEtMS4yIDEtMS45IDEuMi0uMy4yLTEuNiAwLTEuMS43YTQgNCAwIDAgMCAyLjQuM3ExLjItLjIgMi0xLjRjLjUtLjUgMS40LS4yIDIuMi0uMi43IDAgMS41LjUgMi4zLjEuMi0uNSAxLjItMS41IDEuNS0uNXEuMiAxLjQgMS41IDEuMmMuOSAwIC41LjYuNSAxLjJxLjIgMS4zIDEuNSAxLjhoLjhxMS4yLS4zIDEuOC0xLjRsLjUtMi4yLjQtMy40cS4zLTEuNS40LTMuMmwuMy0yLjNxMC0uNi0uNS0uNG0tNi43IDQuMXEuMiAwIC4yLjV0LjUuOHYuM2wtLjguMnEtLjcgMC0xLjItLjVsLS4yLS4yLjMtLjIuNS0uNXEuNC0uNC43LS40bTY2LTcuOS0xLjcuM2MtMSAwLTEuNSAxLS41IDEuNi42IDEuNSAxLjUtLjQgMi41LS4yIDEuNC4yIDEuNSAxLjggMS44IDNxLjEgMS42LjcgMy4zYzEgMS4xLS43IDEuOC0xLjQgMS0uNi0uNy0yLTEuNS0yLjctLjYtLjkuNC0xIDEuNi0xLjcgMi0xLjIuMy0xLjMtMS4yLTItMS44LS42LS45LTEuNy0xLTIuNi0xLjItLjQtLjktLjItMi40LTEtMy0uOC4zLTIuMiAxLjctMSAyLjQgMSAxLS41IDEuNC0xIDJxLTEuMSAxLjQtMSAzYy0xLjMuNy0xLjUtLjgtMS43LTEuNyAwLTEuMS0xLS44LTEuNy0uNHEtMS4zLjgtMiAydjJjLjIuOSAxLjIuNSAxLjguNCAxLS40IDEuNC43LjYgMS4zLS42LjYtMi4yLjMtMiAxLjRoMS42YzEtLjMgMi4yLTEuMSAyLjMtMi4zLjItMSAxLjctLjkgMi41LTEuMSAxLS4zIDIuMy0uNCAyLjYgMSAuNy43IDIuMiAxLjUgMyAuNWEyIDIgMCAwIDAgMS4xLTIuM2MtLjEtLjggMS4zLS44IDEuNy0uMy41LjggMi4xLjYgMi45IDBzMS0xLjYgMi4yLTEuNmw1LjQtMS41YzEuNC0uMy0uMi0xLjItLjYtMS44LTEtLjUtMiAxLjctMy4yLjYtMS0uNy0uOS0yLTEuMi0zLjEtLjMtMS40LS4yLTMtMS4yLTRxLTEtMS0yLjUtLjltLTYuOCA5LjUuNS4ycS42LjQuNyAxIDAgLjItLjMuM2wtLjUuMnEtLjUtLjEtLjctLjV2LS40cS0uMy0uNSAwLS42em02LjUuNHEuNSAwIC44LjMuMi41LS40LjhsLS41LjItLjQtLjNxLS4zLS4xLS4zLS40LjEtLjUuOC0uN3ptLTkgMHEuMyAwIC40LjIuMy4yLjMuNnYuNnEuMi4zLS42LjJjLS44LS4xLS43IDAtLjctLjZxMC0uNS4zLS43dC40LS4yem0tNS40IDEuNS40LjRxMCAuNC0uMi42LS42LjItMSAwdi0uMXEtLjMtLjIgMC0uM3YtLjFsLjItLjN6bTkuMiAxLjIuNS4xdi42aC0xLjJsLS4xLS4ycTAtLjMuMi0uNHptLTE3LjEgNC44cS0uMyAwLS4xLS4yLjMtLjQuOC0uNmEzIDMgMCAwIDAgMS40LTFsLjQtMS0uMS0xLjRhMiAyIDAgMCAwLS44LTFxLS42IDAtLjgtLjZsLjQtLjkuNi0xLjJxLjYtLjMuOC4ybC41IDFxLjQuNC42IDFsLjQgMSAuMiAxLjMtLjIgMS42LS42LjhxLS40LjUtMSAuNy0uNC4zLS45LjRINDY4em0tNi45LjRxLS4zLS4yLS4zLS42YzAtLjQgMC0uMy4zLS42cS40LS42IDEuNCAwdDEgLjFxLjItLjQgMS0uNWwuNS4ycS4zLjIuMy43YzAgLjUgMCAuNS0uMy44cS0uMy4yLS43LjJhMSAxIDAgMCAxLS44LS42cTAtLjQtLjItLjFsLS4yLjFxLS40LjEtLjguNWwtLjUuMXEtLjQgMC0uNy0uM20tMTkuOC04LjlxLTEuMi4xLTEuNSAxLjNjLjIuNy44IDEuNS40IDIuMi4zIDEtLjggMS40LTEuNS45cS0uNC0xLjUtMS4zLTNjLS44LS4yLTEuMSAxLjEtMS43IDEuNi4zLjcgMS4xIDEuNCAxLjIgMi4zcS4xIDEuNi0xLjEgMi40Yy0uNy43LTEuNy41LTIuNS42LTEgLjYuNy44IDEuMi44cTEuNi4zIDMtLjhjLjctLjMuNi0xLjcgMS41LTEuOGw0LjguM2MuOC4yIDIuMS0uMSAyLjcuNSAwIDEgMSAxLjggMS45IDIuMi41LjIgMS0uNSAxLjUtLjYgMS0uMy43LTEuNSAxLjMtMmg1Yy4yIDAgLjMtLjUuNi0uN2wtLjItMS45Yy0uMy0uOCAwLTEuOC0uNS0yLjUtLjktLjItMS42LjUtMi40LjZxLTEuNi43LTEuOCAyLjNjLS41LjktMS40LS4yLTEtMWwtLjEtMWMtLjUtLjUtMS40LS4zLTIuMS0uNGwtMy0uMnEtMS41LjEtMi43LS4xYy0xIDAtMS0xLTEtMS44em0yIDMuNyAxIC4xaDEuM3ExLjUuMyAzIC4yLjMgMCAuNi40djJxMCAuNS0uMi44bC0uMi4yLS43LS41di0xLjRsLS43LS4zLTIuNi0uMS0yLS4xcS0uNSAwLS45LS40LS4yLS40LjQtLjd6bTExLjMuM3EuMiAwIC4yLjNsLjIuNXEwIC4yLS4yLjItLjguMy0xLjIgMGwuMi0uNnoiLz4KICAgICAgPC9nPgogICAgPC9nPgogICAgPHBhdGggc3Ryb2tlLXdpZHRoPSIxLjEiIGQ9Ik00NTAgMzI3LjJjMzIuNi0yNSAyOS44LTYxLjggMjkuOC02MS44bC0yLjUuMmMtNi45IDAtMjMuMi00LTI3LTguOS00IDQuNS0yMC44IDktMjcuNiA5bC0yLjUtLjNzLTIuOSAzNi43IDI5LjggNjEuOHoiLz4KICAgIDxwYXRoIHN0cm9rZS13aWR0aD0iLjkiIGQ9Ik00NzcuMiAyNjhoLS44Yy02LjIgMC0yMC42LTMuMS0yNi4yLTcuOS01LjggNC40LTIwLjUgOC0yNi42IDhsLS44LS4xYTczIDczIDAgMCAwIDIuNiAxOC43IDcxIDcxIDAgMCAwIDI0LjYgMzcuMSA3MSA3MSAwIDAgMCAyNC42LTM3LjIgNzMgNzMgMCAwIDAgMi42LTE4LjZ6Ii8+CiAgICA8cGF0aCBmaWxsPSIjMDAwIiBzdHJva2U9Im5vbmUiIGQ9Ik00MzkuNCAyNjVhNjIgNjIgMCAwIDEtMTYuNiAzbC4xIDQuMWE3MyA3MyAwIDAgMCAyLjUgMTQuNSA3MSA3MSAwIDAgMCAxNCAyNi44em0yMC42IDB2NDkuMmE3MSA3MSAwIDAgMCAxNC42LTI3LjYgNzMgNzMgMCAwIDAgMi41LTE0LjVsLjEtNGgtLjhjLTMuOCAwLTEwLjQtMS4yLTE2LjQtMy4yeiIvPgogICAgPGcgc3Ryb2tlLXdpZHRoPSIxLjMiPgogICAgICA8cGF0aCBzdHJva2Utd2lkdGg9IjEuMiIgZD0iTTQ2Mi4zIDI1M2MuNy4xLS45LTMuNS0uOS0zLjUgMS44IDEuOCA4LjQgMi4zIDguNCAyLjMtNC0xLjgtOC0xNS4xLTcuNS0yNS44LjQtMTAuNi0xLjUtMTQuOC0zLTE2LjQtMi0yLTguNS0zLjgtMTIuNy00LTIuNS0uMS0yIDEuOC0yIDEuOC00LjUtMS4xLTktMS42LTExLS4yLTEuOCAxLjItMi4yIDcuNS0uOCA2LjQgMy4zLTIuNyA2LjItLjIgOC4yIDIuNyAxLjggMi41IDEuNyA5LjctLjkgMTguMmE2MCA2MCAwIDAgMS0xMCAxNy43YzQgMCA5LjYtMy41IDkuNi0zLjVsLTEuMyA1LjVjNC4yLTIgNy41LTUuMSA3LjUtNS4xbDQgNC4yYzEuMy0xLjggNC00LjIgNC00LjJzMy4zIDMuNSA4LjQgNHoiLz4KICAgICAgPHBhdGggZmlsbD0ibm9uZSIgZD0iTTQ0Ni4xIDIyNy42cy0yLjIgMTYuNC02LjQgMjFtMTAtMjEuNXMtMSAxNi43LTMuOCAyMm02LjktMjEuM3MwIDE4LjIgMSAyMS4zbTMtMjAuNHMuOCAxNS4zIDQuNiAyMC44Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiMwMDAiIHN0cm9rZS13aWR0aD0iLjMiIGQ9Ik00NDIgMjE5LjZhOCA4IDAgMCAwLTEtMy4zYy0yLTMtNC45LTUuNC04LjItMi43IDAgMCAxLjEtMy41IDMuNi0zLjYgMS44LS4xIDYuMSAxLjQgOS45IDcuOCAwIDAtMi44LS42LTMuNSAwLTEuMiAxLS43IDEuOC0uNyAxLjh6Ii8+CiAgICAgIDxwYXRoIGZpbGw9IiMwMDAiIHN0cm9rZS13aWR0aD0iLjMiIGQ9Ik00MzIuNCAyMDkuM3EuNC0xLjYgMS4zLTIuMWMyLTEuNCA2LjQtMSAxMC45LjIgMCAwLS40LTEuOSAyLTEuOCA0LjIuMiAxMC42IDIgMTIuNiA0YTggOCAwIDAgMSAxLjUgMi40Yy0xLTEuNC0zLjgtMS4zLTQuNS0xLjItMSAuMS0xLjcgMC0zLjEuNHEtMS4yLjMtMi4zLjhjLS40LjQtLjggMS42LTEuNCAxLjYtMSAwLTEtLjItMS4zLS41cS0uNC0xLS45LTEtMS42LjItNS0yLjVjLTIuMy0xLjgtMy4yLTIuMi02LTItMyAuMi0zLjggMS45LTMuOCAxLjl6Ii8+CiAgICAgIDxjaXJjbGUgY3g9IjQ0OC44IiBjeT0iMjEwLjciIHI9IjEuMiIgc3Ryb2tlPSJub25lIi8+CiAgICA8L2c+CiAgPC9nPgoKPC9zdmc+';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => { if(!d) return '……'; d = String(d); if(!/^\d{4}-\d{2}(-\d{2})?$/.test(d)) return esc(d); const p = d.split('-'), j = a => a.join('\u200F/\u200F'); return p.length === 3 ? j([p[2], p[1], p[0]]) : j([p[1], p[0]]); };
+// أرقام هندية في النص المطبوع، مع حماية ما بين \uE000 و \uE001 (رقم الجواز ونص الموضوع كما كُتب)
+function hindiDigits(html){
+  let prot = false;
+  return html.split(/(<[^>]*>)/).map(part => {
+    if(part.startsWith('<')) return part;
+    let out = '';
+    for(const ch of part){ if(ch === '\uE000'){ prot = true; continue; } if(ch === '\uE001'){ prot = false; continue; } out += (!prot && ch >= '0' && ch <= '9') ? '٠١٢٣٤٥٦٧٨٩'[ch] : ch; }
+    return out;
+  }).join('');
+}
+const KEEP = x => '\uE000' + x + '\uE001';
+const blank = v => v && String(v).trim() ? esc(v) : '……………';
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const weekday = d => { if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d || ''))) return '……'; const [y,m,dd] = d.split('-').map(Number); return DAYS[new Date(y, m-1, dd).getDay()] || '……'; };
+function numWords(n){
+  const u = ['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة','عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+  const t = ['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+  const h = ['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+  const below100 = x => x < 20 ? u[x] : (x % 10 ? u[x % 10] + ' و' : '') + t[Math.floor(x / 10)];
+  const below1000 = x => { const parts = []; if(x >= 100) parts.push(h[Math.floor(x / 100)]); if(x % 100) parts.push(below100(x % 100)); return parts.join(' و'); };
+  if(n === 0) return 'صفر';
+  const th = Math.floor(n / 1000), r = n % 1000, parts = [];
+  if(th === 1) parts.push('ألف'); else if(th === 2) parts.push('ألفين'); else if(th >= 3 && th <= 10) parts.push(u[th] + ' آلاف'); else if(th > 10) parts.push(below1000(th) + ' ألف');
+  if(r) parts.push(below1000(r));
+  return parts.join(' و');
+}
+const dateWords = d => { if(!d) return ''; const [y,m,dd] = d.split('-').map(Number); return `${numWords(dd)} ${MONTHS[m-1]} سنة ${numWords(y)}`; };
+
+function buildDocCore(d, S, opts = {}){
+  const t = typeById(d.type), p = d.p || {}, f = p.gender === 'f';
+  const g = (m, w) => f ? w : m;
+  const isParty = t.kind === 'tawkil' || t.kind === 'contract';
+  const pRole = isParty ? g('الموكل','الموكلة') : g('المقر','المقرة');
+  const t12 = x => { if(!x) return '……'; const [H, M] = x.split(':').map(Number); return `${H % 12 || 12}:${String(M).padStart(2,'0')} ${H < 12 ? 'صباحاً' : 'مساءً'}`; };
+  const R = (...cells) => `<div class="r">${cells.map(c => `<span>${c}</span>`).join('')}</div>`;
+  // بيانات البعثة من الإعدادات (نوعها ومدينتها)، أو صيغة محايدة عند عدم تحديدها (نسخة المواطن)
+  const mType = S.missionType || '', city = S.city || '';
+  const offName = {'سفارة':'سفارة جمهورية مصر العربية', 'قنصلية':'قنصلية جمهورية مصر العربية', 'قنصلية عامة':'القنصلية العامة لجمهورية مصر العربية'}[mType] || (mType ? mType + ' جمهورية مصر العربية' : '');
+  const office = offName ? `${offName}${city ? ' في ' + city : ''}` : '';
+  const notary = S.notaryPhrase || ({'سفارة':'موثق العقود بالقسم القنصلي بالسفارة', 'قنصلية':'موثق العقود بالقنصلية', 'قنصلية عامة':'موثق العقود بالقنصلية العامة'}[mType] || 'موثق العقود');
+  const head = String(S.headLines || (office ? `${offName}\n${city ? 'في ' + city : ''}` : '')).split(/\n+/).filter(Boolean).map(esc).join('<br>');
+
+  let h = opts.draft ? `<div class="draftmark">${esc(opts.draft)}</div>` : '';
+  h += `<div class="dhead"><div class="brand"><img src="${esc(/^data:image\//.test(S.logo || '') ? S.logo : EAGLE)}" alt=""><div class="m">${head}</div></div><div class="no"></div></div>`;
+  h += `<h2>${esc(t.title || t.name)}</h2>`;
+  h += '<div class="frame">';
+  h += R(`إنه في يوم: <b>${weekday(d.date)}</b>`, `الموافق: <b>${fmtDate(d.date)}</b>`, `في تمام الساعة: <b>${esc(t12(d.time))}</b>`);
+  h += R(office ? `بمكتب توثيق ${esc(office)}.` : 'بمكتب توثيق (سفارة/ قنصلية): ……………………………');
+  h += R(`أمامنا نحن: ${S.signer ? esc(S.signer) + '/ ' : ''}${blank(S.signerName)} – ${esc(notary)}.`);
+  h += '<div class="band">حضر</div>';
+  const idTxt = p.idtype === 'passport' ? `جواز سفر رقم ${KEEP(blank(p.idnum))}` : 'بطاقة رقم قومي';
+  // كل بيان في سطر واحد لا ينقسم، وينتقل كاملًا للسطر التالي إن لم تكفِ المساحة
+  const B = (...items) => `<div class="blk">${items.map(x => `<span class="it">${x}</span>`).join('')}</div>`;
+  h += B(`اسم ${pRole}: <b>${blank(p.name)}</b>`, `الجنسية: ${blank(p.nat)}`, `إثبات الشخصية: ${idTxt}`,
+         `تاريخ ومحل الميلاد: ${fmtDate(p.dob)} – ${blank(p.pob)}`, `المهنة: ${blank(p.job)}`, `${g('المقيم','المقيمة')} في: ${blank(p.res)}`,
+         `الرقم القومي: ${blank(p.nid)}`, `تاريخ وجهة الإصدار: ${fmtDate(p.issue)} – ${blank(p.issuer)}`);
+  if(d.q && hasQual(t)){ const qt = qualText(d.q, p.gender); if(qt) h += `<p class="qual">${qt}</p>`; }
+
+  const agentsBlock = () => {
+    const ag = d.agents && d.agents.length ? d.agents : [{}];
+    return ag.map((a, i) => { const ni = parseNID(a.nid) || {};
+      return B(...[`الاسم${ag.length > 1 ? ' (' + (i+1) + ')' : ''}: <b>${blank(a.name)}</b>`, `الجنسية: ${blank(a.nat)}`,
+        ...(t.kind === 'revoke' && !a.nid ? [] : [`رقم قومي: ${blank(a.nid)}`]),
+        `المهنة: ${blank(a.job)}`, `${a.gender==='f' ? 'المقيمة' : 'المقيم'} في: ${blank(a.res)}`]); }).join('')
+      + (ag.length > 1 && d.joint ? '<div class="joint" style="text-align:center">(مجتمعين أو منفردين)</div>' : '');
+  };
+
+  // الإضافات (بيانات أخرى، التوكيل للغير، عدم الإلغاء) تُلحق بآخر فقرة على نفس السطر، وكل منها ينتهي بنقطة
+  const dot = x => { x = String(x || '').trim(); return !x ? '' : /[.!؟?:…]$/.test(x) ? x : x + '.'; };
+  // الختام النصي البسيط («وبما ذكر تحرر...») يُضم دائمًا لآخر سطر؛ الختام المركّب (بنود) يبقى منفصلًا
+  const cl = t.closing ? (p.gender === 'f' ? t.closing.replace('من الموكل بعد تلاوته عليه', 'من الموكلة بعد تلاوته عليها') : t.closing) : '';
+  const clInline = cl && !/</.test(cl);
+  const adds = [d.extra, d.delegate && t.deleg ? t.deleg : '', d.norevoke && hasNoRevokeOpt(t) ? 'ولا يجوز إلغاء هذا التوكيل إلا بحضور الطرفين.' : '', clInline ? cl : ''].map(dot).filter(Boolean);
+  const paras = String(d.clause || defaultClause(t, Object.assign({}, d.spec, {_q: d.q}), p.gender)).split(/\n+/).map(x => x.trim()).filter(Boolean);
+  // البند المرقّم (مثل «2- للوكيل الحق...» في العقد) يُكتب في سطر مستقل بعد آخر فقرة
+  const withAdds = arr => { arr = arr.slice(); const inl = adds.filter(x => !/^\d+\s*-/.test(x)), num = adds.filter(x => /^\d+\s*-/.test(x));
+    if(inl.length){ const i = arr.length - 1; arr[i] = [dot(arr[i])].concat(inl).join(' '); } return arr.concat(num); };
+  const P = arr => arr.map(x => `<p>${KEEP(esc(x))}</p>`).join('');
+  if(t.kind === 'tawkil' || t.kind === 'contract'){
+    h += `<div class="lead">${g('وقرر إنه وكل عنه','وقررت إنها وكلت عنها')}:</div>` + agentsBlock() + '<div class="sep"></div>' + P(withAdds(paras));
+  } else if(t.kind === 'revoke'){
+    h += `<div class="lead">${g('وقرر','وقررت')} ما يلي:</div>${P(paras)}` + P(withAdds([t.body2()]));
+  } else if(t.kind === 'iqrar'){
+    h += `<div class="lead">${g('وقرر','وقررت')} ما يلي:</div>${P(withAdds(paras))}`;
+  } else {
+    h += '<div class="sep"></div>' + P(withAdds(paras));
+  }
+  if(cl && !clInline) h += cl.split(/<br\s*\/?>/i).map(x => `<p>${x}</p>`).join('');
+
+  const cols = t.kind === 'contract' ? ['الطرف الأول', 'الطرف الثاني'] : t.kind === 'mahdar' ? [t.id === 'g_will' ? g('المودع','المودعة') : g('المُشهِد','المُشهِدة')] : [t.kind === 'revoke' ? 'الموقع / ' + pRole : pRole];
+  h += `<div class="sig"><table><tr>${cols.map(c => `<th>${c}</th>`).join('')}<th>تم التوقيع أمامي،</th><th>الموثق</th></tr>`
+     + `<tr>${cols.map(() => '<td>الاسم:</td>').join('')}<td></td><td></td></tr>`
+     + `<tr>${cols.map(() => '<td>التوقيع:</td>').join('')}<td></td><td></td></tr></table></div>`;
+  if(t.footer) h += `<div class="onepage">${t.footer}</div>`;
+  // مساحة خاتم التوثيق أسفل كلمة «الموثق» حتى حدود الجدول (وتمتد لآخر الصفحة)
+  h += '<div class="stamp">';
+  h += '</div></div>';
+  if(S.footer) h += `<div class="dfoot">${esc(S.footer)}</div>`;
+  return hindiDigits(h);
+}
+
+
+/* ===== ضبط الطباعة: صفحة ← صفحتان ← ثلاث، ومنع صفحة أخيرة شبه فارغة ===== */
+const PRINT_CFG = { pageMm: 297 - 28, widthMm: 210 - 28, minLines: 6, maxPages: 3,
+  steps: [[16,1.9],[15.5,1.85],[15,1.8],[14.5,1.75],[14,1.7],[13.5,1.65],[13.5,1.55],[13.3,1.5]] };
+function fitForPrint(doc){
+  doc.querySelectorAll('.fill').forEach(f => f.remove());
+  doc.querySelectorAll('.stamp').forEach(x => x.style.minHeight = '');
+  const mmPx = v => v * 96 / 25.4, pageH = mmPx(PRINT_CFG.pageMm), W = mmPx(PRINT_CFG.widthMm), steps = PRINT_CFG.steps;
+  // محاكاة التقسيم الفعلي للصفحات: أعمدة بارتفاع الصفحة = صفحات الطباعة
+  const measure = () => {
+    const wrap = document.createElement('div');
+    Object.assign(wrap.style, {position:'absolute', left:'-30000px', top:'0', width:W + 'px', height:pageH + 'px', columnWidth:W + 'px', columnGap:'0px', columnFill:'auto', visibility:'hidden'});
+    const c = doc.cloneNode(true);
+    Object.assign(c.style, {width:'auto', padding:'0', border:'0', boxShadow:'none', minHeight:'0', maxHeight:'none', transform:'none', margin:'0'});
+    wrap.appendChild(c); document.body.appendChild(wrap);
+    const wr = wrap.getBoundingClientRect(), last = c.querySelector('.frame') || c.lastElementChild;
+    // آخر جزء من الجدول (قد ينقسم على أكثر من صفحة)
+    let col = 0, used = 0;
+    [...last.getClientRects()].forEach(r => { const k = Math.max(0, Math.round((wr.right - r.right) / W)); if(k > col || (k === col && r.bottom - wr.top > used)){ col = k; used = r.bottom - wr.top; } });
+    wrap.remove();
+    return {pages: col + 1, used};
+  };
+  // آخر 6 أسطر على الأقل تبقى مع التوقيعات ومساحة الخاتم في نفس الصفحة
+  const unkeep = () => { doc.querySelectorAll('.keep').forEach(k => { while(k.firstChild) k.parentNode.insertBefore(k.firstChild, k); k.remove(); }); doc.querySelectorAll('p').forEach(p => p.style.widows = ''); };
+  const keepTail = (fs, lh) => {
+    const sig = doc.querySelector('.sig'); if(!sig) return;
+    const need = PRINT_CFG.minLines * fs * lh, lineH = fs * lh, keep = [sig];
+    let acc = 0, el = sig.previousElementSibling;
+    while(el && el.tagName === 'P' && acc < need){
+      const h = el.offsetHeight;
+      if(h > need * 1.5){ el.style.widows = String(Math.max(2, Math.ceil((need - acc) / lineH))); break; }
+      keep.unshift(el); acc += h; el = el.previousElementSibling;
+    }
+    let after = sig.nextElementSibling;
+    while(after && (after.classList.contains('onepage') || after.classList.contains('stamp'))){ keep.push(after); after = after.nextElementSibling; }
+    const w = document.createElement('div'); w.className = 'keep';
+    sig.parentNode.insertBefore(w, keep[0]); keep.forEach(k => w.appendChild(k));
+  };
+  const setFont = (fs, lh) => { unkeep(); doc.style.fontSize = fs + 'px'; doc.style.lineHeight = String(lh); keepTail(fs, lh); };
+  // أقل عدد صفحات ممكن (1 ثم 2 ثم 3) بأكبر خط يحققه، والحد الأدنى للخط 10 نقاط
+  const ms = steps.map(([f, l]) => { setFont(f, l); return measure(); });
+  let pick = steps.length - 1;
+  for(let target = 1; target <= PRINT_CFG.maxPages; target++){
+    const k = ms.findIndex(x => x.pages <= target);
+    if(k >= 0){ pick = k; break; }
+  }
+  const [fs, lh] = steps[pick];
+  setFont(fs, lh);
+  let m = measure();
+  // مد الجدول حتى آخر الصفحة الأخيرة بزيادة مساحة الخاتم (مع التحقق أنه لا يضيف صفحة)
+  const st = doc.querySelector('.stamp');
+  if(st){
+    const base = st.offsetHeight;
+    let extra = pageH - m.used - mmPx(6);
+    while(extra > mmPx(2)){
+      st.style.minHeight = (base + extra) + 'px';
+      const m2 = measure();
+      if(m2.pages === m.pages && m2.used <= pageH - mmPx(4)) break;
+      extra -= mmPx(5); st.style.minHeight = '';
+    }
+  }
+  doc.dataset.pages = m.pages;
+  fillLines(doc);
+  return {pages: m.pages, fontPx: fs, lineHeight: lh};
+}
+
+/* أي سطر لا يصل لنهاية السطر يُقفل بـ //////// حتى نهايته */
+function fillLines(doc){
+  doc.querySelectorAll('.fill').forEach(f => f.remove());
+  doc.querySelectorAll('p').forEach(el => {
+    const sp = document.createElement('span'); sp.className = 'fill'; sp.style.width = '0px'; el.appendChild(sp);
+    const er = el.getBoundingClientRect(), sr = sp.getBoundingClientRect(), cs = getComputedStyle(el);
+    const scale = el.offsetWidth ? er.width / el.offsetWidth : 1;
+    const w = (sr.left - (er.left + parseFloat(cs.paddingLeft) * scale)) / scale - 6;
+    if(w < 10){ sp.remove(); return; }
+    sp.style.width = w + 'px';
+  });
+}
+
+
+/* ===== صفة الموكل (اختياري): بناءً على توكيل/سلسلة توكيلات، أو وليّ على قُصّر ===== */
+const QUAL_FIELDS = {
+  poa: [['num','رقم التوكيل'],['letter','حرف (إن وُجد)'],['year','لسنة'],['from','الصادر من (الموكل)'],['to','لصالح (الوكيل)'],['office','مكتب التوثيق أو البعثة الصادر منها'],['date','بتاريخ','date']],
+  minor: [['nid','الرقم القومي للقاصر'],['rel','الصلة',['ابن','ابنة']],['name','الاسم'],['dob','تاريخ الميلاد','date']]
+};
+const QUAL_OPTIONAL = {letter:1};
+function qualUI(root, q, opts = {}){
+  q = q || {k:'', items:[]};
+  root.innerHTML = `<label style="display:block;margin-bottom:8px">الصفة<select class="qk" style="display:block;width:100%">
+      <option value="">لا يوجد</option><option value="poa">بناءً على توكيل أو سلسلة توكيلات سابقة</option><option value="minor">بصفته وليًا على ابن / ابنة / أبناء قُصّر</option></select></label>
+    <div class="qnote"></div><div class="qitems"></div><button type="button" class="qadd btn sec sm" style="display:none"></button>`;
+  const sel = root.querySelector('.qk'), box = root.querySelector('.qitems'), add = root.querySelector('.qadd'), note = root.querySelector('.qnote');
+  const item = (k, v = {}) => {
+    const d = document.createElement('div');
+    d.className = 'qitem'; d.style.cssText = 'border:1px dashed #ccc;border-radius:8px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 10px';
+    d.innerHTML = QUAL_FIELDS[k].map(([f, l, t]) => Array.isArray(t)
+      ? `<label>${esc(l)}<select data-q="${f}">${t.map(o => `<option${v[f]===o?' selected':''}>${o}</option>`).join('')}</select></label>`
+      : `<label>${esc(l)}<input data-q="${f}" ${t === 'date' ? `type="date" max="${todayISO()}"` : ''} ${f === 'nid' ? 'inputmode="numeric" maxlength="14" dir="ltr"' : ''} value="${esc(v[f])}"></label>`).join('')
+      + `<button type="button" class="btn danger sm" style="align-self:end">حذف</button>`;
+    d.querySelector('button').onclick = () => d.remove();
+    const ni = d.querySelector('[data-q=nid]');
+    if(ni) ni.addEventListener('input', () => { const info = parseNID(ni.value); if(info){ d.querySelector('[data-q=dob]').value = info.dob; d.querySelector('[data-q=rel]').value = info.gender === 'f' ? 'ابنة' : 'ابن'; } });
+    box.appendChild(d);
+  };
+  const mode = (keep) => {
+    const k = sel.value;
+    if(!keep) box.innerHTML = '';
+    add.style.display = k ? '' : 'none';
+    add.textContent = k === 'poa' ? '+ إضافة توكيل سابق في السلسلة' : '+ إضافة قاصر آخر';
+    note.innerHTML = k && opts.notes && opts.notes[k] ? opts.notes[k] : '';
+    if(k && !box.children.length) item(k);
+  };
+  sel.value = q.k || ''; (q.items || []).forEach(v => item(q.k, v)); mode(true);
+  sel.onchange = () => mode(false);
+  add.onclick = () => item(sel.value);
+}
+function readQual(root){
+  const k = root.querySelector('.qk').value;
+  if(!k) return null;
+  const items = [...root.querySelectorAll('.qitem')].map(d => { const o = {}; d.querySelectorAll('[data-q]').forEach(i => o[i.dataset.q] = i.value.trim()); return o; });
+  return {k, items};
+}
+function validateQual(q){
+  if(!q) return [];
+  const e = [];
+  if(!q.items.length) e.push(q.k === 'poa' ? 'بيانات التوكيل السابق' : 'بيانات القاصر');
+  q.items.forEach((it, i) => {
+    const miss = QUAL_FIELDS[q.k].filter(([f]) => !QUAL_OPTIONAL[f] && !it[f]).map(x => x[1]);
+    if(miss.length) e.push(`${q.k === 'poa' ? 'التوكيل السابق' : 'القاصر'}${q.items.length > 1 ? ' ' + (i+1) : ''}: ${miss.join('، ')}`);
+    if(q.k === 'minor' && it.nid && !parseNID(it.nid)) e.push(`الرقم القومي للقاصر${q.items.length > 1 ? ' ' + (i+1) : ''} غير صحيح`);
+  });
+  return e;
+}
+function qualText(q, gender){
+  if(!q || !q.items || !q.items.length) return '';
+  const g = (m, w) => gender === 'f' ? w : m;
+  if(q.k === 'poa'){
+    const many = q.items.length > 1;
+    return g('بصفته وكيلاً','بصفتها وكيلة') + ' ' + q.items.map((it, i) => `${i ? 'والصادر ' : ''}بناءً على التوكيل رقم ${esc(it.num)}${it.letter ? ' حرف ' + esc(it.letter) : ''} لسنة ${esc(it.year)} الصادر من/ ${esc(it.from)} لصالح/ ${esc(it.to)} بمكتب توثيق ${esc(String(it.office || '').replace(/^\s*(ب?مكتب\s+(ال)?توثيق|ب)\s*/, ''))} بتاريخ ${fmtDate(it.date)}`).join('، ')
+      + `، ${g('وأقر','وأقر')} بأن ${many ? 'الموكلين في التوكيلات المذكورة لا يزالون' : 'الموكل في التوكيل المذكور لا يزال'} على قيد الحياة وقت إجراء هذا التوكيل، وأن ${many ? 'هذه التوكيلات لا تزال سارية ولم يتم إلغاؤها' : 'هذا التوكيل لا يزال ساريًا ولم يتم إلغاؤه'}، ${g('وأتحمل','وأتحمل')} المسئولية المدنية والجنائية الكاملة في حالة ظهور خلاف ذلك.`;
+  }
+  const rel = it => it.rel === 'ابنة' ? g('ابنته','ابنتها') : g('ابنه','ابنها');
+  const one = it => `${rel(it)}/ ${esc(it.name)} – رقم قومي ${esc(it.nid)} – مواليد ${fmtDate(it.dob)}`;
+  return g('بصفته الولي الطبيعي على','بصفتها الولية على') + ' ' + (q.items.length > 1
+    ? `${g('أبنائه','أبنائها')} القُصّر: ` + q.items.map(one).join('، و')
+    : (q.items[0].rel === 'ابنة' ? `${g('ابنته','ابنتها')} القاصرة/ ` : `${g('ابنه','ابنها')} القاصر/ `) + one(q.items[0]).replace(/^[^/]*\/ /, '')) + '.';
+}
+
+/* لا يُصدّق على توقيع مواطن أجنبي، عدا إشهار الإسلام وإيداع الوصية */
+const FOREIGN_OK = {};
+const isEgyptianNat = n => { n = String(n || ''); return /مصر/.test(n) && !/(غير|ليس|لا)\s*(ال)?مصر/.test(n); };
+
+/* ===== تقييد الإدخال: الرقم القومي أرقام فقط، والأسماء حروف فقط ===== */
+const NAME_SPEC = ['spouse','smother','xname','dname','f1n','f2n','f3n','f4n','f5n','f6n'];
+const NID_SPEC = ['snid'];
+const NID_SEL = '#p_nid,[data-a=nid],[data-q=nid],' + NID_SPEC.map(k => `[data-spec=${k}],[data-s=${k}]`).join(',');
+const NAME_SEL = '#p_name,[data-a=name],[data-q=name],[data-q=from],[data-q=to],' + NAME_SPEC.map(k => `[data-spec=${k}],[data-s=${k}]`).join(',');
+const toDigits = v => String(v || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '').slice(0, 14);
+// حروف (عربية أو لاتينية) وعلامات التشكيل والمسافات، و«-» و«'» للأسماء الأجنبية المركبة
+const toLetters = v => String(v || '').replace(/[^\p{L}\p{M}\s'\-]/gu, '').replace(/\s{2,}/g, ' ');
+const badName = v => !!v && toLetters(v) !== String(v).replace(/\s{2,}/g, ' ');
+const badNid = v => !!v && !/^\d{14}$/.test(String(v));
+document.addEventListener('input', e => {
+  const el = e.target; if(!el || el.tagName !== 'INPUT' || !el.matches) return;
+  const f = el.matches(NID_SEL) ? toDigits : el.matches(NAME_SEL) ? toLetters : null; if(!f) return;
+  const v = el.value, nv = f(v); if(nv === v) return;
+  const pos = el.selectionStart == null ? nv.length : Math.max(0, el.selectionStart - (v.length - nv.length));
+  el.value = nv; try{ el.setSelectionRange(pos, pos); }catch(_){}
+}, true);
+/* فحص البيانات المستوردة أو المحفوظة (التي لم تُكتب باليد) */
+function badChars(p, agents, spec, q){
+  const e = [];
+  if(badNid(p.nid)) e.push('الرقم القومي للموكل/المقر: أرقام فقط (14 رقمًا)');
+  if(badName(p.name)) e.push('اسم الموكل/المقر: حروف فقط');
+  (agents || []).forEach((a, i) => { const n = (agents.length > 1 ? ' ' + (i+1) : '');
+    if(badNid(a.nid)) e.push(`الرقم القومي للوكيل${n}: أرقام فقط (14 رقمًا)`); if(badName(a.name)) e.push(`اسم الوكيل${n}: حروف فقط`); });
+  NAME_SPEC.forEach(k => { if(spec && badName(spec[k])){ const f = TYPES.flatMap(t => t.fields).find(f => f[0] === k); e.push(`${f ? f[1] : k}: حروف فقط`); } });
+  NID_SPEC.forEach(k => { if(spec && badNid(spec[k])) e.push('الرقم القومي للطرف الآخر: أرقام فقط (14 رقمًا)'); });
+  if(q && q.items) q.items.forEach((it, i) => { ['name','from','to'].forEach(k => { if(badName(it[k])) e.push(`صفة الموكل ${i+1}: الأسماء حروف فقط`); }); if(q.k === 'minor' && badNid(it.nid)) e.push(`الرقم القومي للقاصر ${i+1}: أرقام فقط`); });
+  return [...new Set(e)];
+}
+
+/* ===== تطابق البيانات مع الرقم القومي ومنطقية التواريخ (مشترك) ===== */
+const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+function consistency(p, agents, kind){
+  const e = [], ni = parseNID(p.nid);
+  if(ni && p.dob && p.dob !== ni.dob) e.push('تاريخ ميلاد الموكل/المقر لا يطابق الرقم القومي');
+  if(ni && p.gender && p.gender !== ni.gender) e.push('نوع الموكل/المقر (ذكر/أنثى) لا يطابق الرقم القومي');
+  if(p.dob && p.dob > todayISO()) e.push('تاريخ الميلاد في المستقبل');
+  if(p.issue && p.issue.slice(0, p.issue.length) > todayISO().slice(0, p.issue.length)) e.push('تاريخ إصدار المستند في المستقبل');
+  const ids = (agents || []).map(a => a.nid).filter(Boolean);
+  (agents || []).forEach((a, i) => { const n = agents.length > 1 ? ' ' + (i+1) : '', an = parseNID(a.nid);
+    if(an && a.gender && a.gender !== an.gender) e.push(`نوع الوكيل${n} (ذكر/أنثى) لا يطابق رقمه القومي`);
+    if(a.nid && p.nid && a.nid === p.nid) e.push(`الوكيل${n} هو نفسه الموكل (نفس الرقم القومي)`); });
+  if(new Set(ids).size !== ids.length) e.push('نفس الرقم القومي مكرر لأكثر من وكيل');
+  return e;
+}
+/* سن الرشد 21 سنة ميلادية (م 44 من القانون المدني) – تنبيه فقط */
+const ageYears = dob => { if(!/^\d{4}-\d{2}-\d{2}$/.test(dob || '')) return null; const [y,m,d] = dob.split('-').map(Number), t = new Date(); let a = t.getFullYear() - y; if(t.getMonth()+1 < m || (t.getMonth()+1 === m && t.getDate() < d)) a--; return a; };
+
+/* التواريخ التي يجب أن تكون في الماضي (بيانات المحرر وصفة الموكل) */
+function futureDates(t, spec, q){
+  const e = [], now = todayISO();
+  t.fields.forEach(f => { const v = String((spec || {})[f[0]] || ''); if(DATE_F[f[0]] === 'past' && fieldShown(f, spec || {}) && v > now) e.push(`${f[1].replace(/\s*\(اختياري\)/, '')}: لا يُقبل تاريخ مستقبلي`); });
+  ((q && q.items) || []).forEach((it, i) => { if(it.date && it.date > now) e.push(`تاريخ التوكيل السابق ${i+1}: لا يُقبل تاريخ مستقبلي`); if(it.dob && it.dob > now) e.push(`تاريخ ميلاد القاصر ${i+1}: لا يُقبل تاريخ مستقبلي`); });
+  return e;
+}
+/* الحد الأقصى لتواريخ الماضي في نموذج الموكل */
+document.addEventListener('DOMContentLoaded', () => { ['p_dob'].forEach(id => { const el = document.getElementById(id); if(el) el.max = todayISO(); }); });
+
+
+const $ = id => document.getElementById(id);
+const store = { get(){ try{ return JSON.parse(localStorage.getItem('poa_citizen_draft2')||'null'); }catch(e){ return null; } },
+                set(v){ try{ localStorage.setItem('poa_citizen_draft2', JSON.stringify(v)); }catch(e){} },
+                clear(){ try{ localStorage.removeItem('poa_citizen_draft2'); }catch(e){} } };
+
+$('introBox').textContent = CONFIG.intro;
+$('f_type').innerHTML = TYPE_GROUPS.map(([g, f]) => `<optgroup label="${g}">${TYPES.filter(t => !t.hidden && f(t)).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+
+function nidFill(inp, targets, hintEl){
+  const info = parseNID(inp.value);
+  if(!info){ hintEl.textContent = inp.value.length === 14 ? '⚠ الرقم القومي غير صحيح، راجعه' : ''; hintEl.style.color = '#a00'; return; }
+  hintEl.style.color = ''; hintEl.textContent = info.abroad && targets.pob ? '✓ تم ملء تاريخ الميلاد والنوع — اكتب محل ميلادك بنفسك' : '✓ تم ملء البيانات من الرقم القومي';
+  if(targets.dob){ targets.dob.value = info.dob; targets.dob.classList.add('auto'); }
+  if(targets.pob){
+    if(info.abroad){ if(targets.pob.classList.contains('auto')) targets.pob.value = ''; targets.pob.classList.remove('auto'); targets.pob.placeholder = 'هولندا'; }
+    else if(!targets.pob.value || targets.pob.classList.contains('auto')){ targets.pob.value = info.pob; targets.pob.classList.add('auto'); targets.pob.placeholder = ''; }
+  }
+  if(targets.gender){ targets.gender.value = info.gender; targets.gender.dispatchEvent(new Event('change')); }
+}
+$('p_nid').addEventListener('input', () => { nidFill($('p_nid'), {dob:$('p_dob'), pob:$('p_pob'), gender:$('p_gender')}, $('p_hint')); if($('p_idtype').value === 'nid') $('p_idnum').value = $('p_nid').value; });
+$('p_idtype').onchange = () => {
+  const n = $('p_idnum');
+  if($('p_idtype').value === 'nid'){ n.value = $('p_nid').value; n.placeholder = ''; }
+  else { if(!n.value || n.value === $('p_nid').value) n.value = ''; n.placeholder = 'A12345678'; n.focus(); }
+};
+/* تاريخ الإصدار: شهر وسنة للبطاقة، تاريخ كامل للجواز */
+(function(){
+  const M = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'], y0 = new Date().getFullYear();
+  $('p_issueM').innerHTML = '<option value="">الشهر</option>' + M.map((m,i) => `<option value="${String(i+1).padStart(2,'0')}">${i+1} – ${m}</option>`).join('');
+  $('p_issueY').innerHTML = '<option value="">السنة</option>' + Array.from({length:8}, (_,i) => `<option>${y0 - i}</option>`).join('');
+  const sync = () => { if($('p_idtype').value === 'nid') $('p_issue').value = ($('p_issueY').value && $('p_issueM').value) ? $('p_issueY').value + '-' + $('p_issueM').value : ''; };
+  $('p_issueM').onchange = sync; $('p_issueY').onchange = sync;
+})();
+function issueMode(){
+  const nid = $('p_idtype').value === 'nid', i = $('p_issue'), cur = i.value;
+  $('issueLbl').textContent = nid ? 'تاريخ الإصدار (الشهر والسنة)' : 'تاريخ الإصدار';
+  $('issueMY').style.display = nid ? 'flex' : 'none';
+  if(nid){ i.type = 'hidden'; const ym = /^\d{4}-\d{2}/.test(cur) ? cur.slice(0,7) : ''; $('p_issueY').value = ym.slice(0,4); $('p_issueM').value = ym.slice(5,7); i.value = ($('p_issueY').value && $('p_issueM').value) ? ym : ''; }
+  else { i.type = 'date'; i.max = todayISO(); if(!/^\d{4}-\d{2}-\d{2}$/.test(cur)) i.value = ''; }
+}
+function nidExpired(v){ if(!/^\d{4}-\d{2}/.test(v || '')) return false; const [y,m] = v.split('-').map(Number); return new Date(y + 7, m, 1) <= new Date(); }
+function setIssue(v){ $('p_issue').type = 'text'; $('p_issue').value = v || ''; issueMode(); }
+$('p_idtype').addEventListener('change', issueMode);
+function issuerMode(){
+  const pass = $('p_idtype').value === 'passport', i = $('p_issuer');
+  $('issuerLbl').textContent = pass ? 'جهة الإصدار (رقم من خانة أو خانتين)' : 'جهة الإصدار';
+  i.inputMode = pass ? 'numeric' : 'text'; i.maxLength = pass ? 2 : 100; i.dir = pass ? 'ltr' : 'rtl';
+  i.placeholder = pass ? '12' : 'القاهرة';
+  if(pass && !/^\d{0,2}$/.test(i.value)) i.value = '';
+}
+$('p_issuer').addEventListener('input', () => { if($('p_idtype').value === 'passport') $('p_issuer').value = $('p_issuer').value.replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').slice(0, 2); });
+$('p_idtype').addEventListener('change', issuerMode);
+$('p_idnum').addEventListener('input', () => { if($('p_idtype').value === 'passport') $('p_idnum').value = $('p_idnum').value.toUpperCase().replace(/\s+/g, ''); });
+['p_dob','p_pob'].forEach(id => $(id).addEventListener('input', () => $(id).classList.remove('auto')));
+
+function agentHTML(a = {}, n){
+  return `<div class="agent"><div class="hd"><span></span>${n>1?'<button type="button" class="btn sec sm" onclick="this.closest(\'.agent\').remove();renum()">حذف</button>':''}</div>
+    <label>الرقم القومي للوكيل (14 رقم)<input data-a="nid" inputmode="numeric" maxlength="14" dir="ltr" value="${esc(a.nid)}"><span class="hint"></span></label>
+    <label>الاسم بالكامل<input data-a="name" value="${esc(a.name)}"></label>
+    <div class="two"><label>الجنسية<input data-a="nat" value="${esc(a.nat||'مصري')}"></label>
+    <label>النوع<select data-a="gender"><option value="m">ذكر</option><option value="f"${a.gender==='f'?' selected':''}>أنثى</option></select></label></div>
+    <label>المهنة<input data-a="job" value="${esc(a.job)}"></label>
+    <label>محل الإقامة (داخل جمهورية مصر العربية)<input data-a="res" value="${esc(a.res)}"></label></div>`;
+}
+function renum(){ [...$('agents').children].forEach((el,i) => el.querySelector('.hd span').textContent = 'الوكيل ' + (i+1)); $('jointWrap').style.display = $('agents').children.length>1 ? '' : 'none'; }
+function addAgent(a){
+  $('agents').insertAdjacentHTML('beforeend', agentHTML(a, $('agents').children.length+1));
+  const el = $('agents').lastElementChild, ni = el.querySelector('[data-a=nid]');
+  ni.addEventListener('input', () => nidFill(ni, {gender: el.querySelector('[data-a=gender]')}, ni.nextElementSibling));
+  renum();
+}
+$('addAgent').onclick = () => addAgent();
+
+function preview(t){
+  const F = k => `<b style="color:#8a5a00">[${esc((t.fields.find(f => f[0]===k)||[k,k])[1])}]</b>`;
+  return t.body(F, '…', m => m) + (t.body2 ? '<br>' + t.body2() : '');
+}
+function onType(keep){
+  const t = typeById($('f_type').value), ag = hasAgents(t), single = t.kind === 'contract' || t.kind === 'revoke';
+  $('pTitle').textContent = t.kind === 'contract' ? '2. بياناتك (الطرف الأول – الموكل)' : '2. بياناتك';
+  $('agentsCard').style.display = ag ? '' : 'none';
+  $('qualCard').style.display = hasQual(t) ? '' : 'none';
+  { const qs = $('qualUI').querySelector('.qk'); if(qs){ if(t.qualForce){ if(qs.value !== t.qualForce){ qs.value = t.qualForce; qs.onchange(); } qs.disabled = true; } else { if(qs.disabled){ qs.value = ''; qs.onchange(); } qs.disabled = false; } } $('qualOpt').textContent = t.qualForce ? '(إلزامي)' : '(اختياري)'; }
+  $('aTitle').textContent = t.kind === 'contract' ? '3. بيانات الطرف الثاني (الوكيل)' : t.kind === 'revoke' ? '3. الوكيل في التوكيل المطلوب إلغاؤه' : '3. بيانات الوكيل';
+  $('addAgent').style.display = single ? 'none' : '';
+  if(ag && !$('agents').children.length) addAgent();
+  if(single) [...$('agents').children].slice(1).forEach(el => el.remove());
+  renum();
+  const old = {}; $('specFields').querySelectorAll('[data-s]').forEach(i => old[i.dataset.s] = i.value);
+  const cf = t.fields.filter(f => !(t.staffOnly || []).includes(f[0]));   // خانات الموظف لا تظهر للمواطن
+  if(cf.length){
+    $('specCard').style.display = '';
+    $('specFields').innerHTML = cf.map(([k,l,opts]) => opts
+      ? `<label data-f="${k}">${esc(l)}<select data-s="${k}">${opts.map(o => `<option${old[k]===o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`
+      : `<label data-f="${k}">${esc(l)}<input data-s="${k}" ${dateAttr(k)} value="${esc(old[k])}"></label>`).join('');
+    applyShow();
+  } else { $('specCard').style.display = 'none'; $('specFields').innerHTML = ''; }
+  $('freeClauseLbl').textContent = t.free ? (t.kind === 'iqrar' ? 'اكمل نص الإقرار بعد «وأقر بأن» (يمكنك التعديل)' : 'اكتب ما تريد توكيل الوكيل فيه بعد «وذلك في» (يمكنك التعديل)') : 'نص الموضوع (يُملأ تلقائيًا – يمكنك تعديله)';
+  if(!keep) refreshClause(true);
+  $('delegWrap').style.display = t.deleg ? '' : 'none'; $('delegTxt').textContent = t.deleg || '';
+  $('norevWrap').style.display = hasNoRevokeOpt(t) ? '' : 'none';
+  if(!keep){ $('o_delegate').checked = !!t.delegDefault; $('o_norevoke').checked = false; }
+}
+let prevType = null;
+$('f_type').addEventListener('focus', () => prevType = $('f_type').value);
+$('f_type').onchange = () => {
+  if(clauseDirty && !confirm('تغيير النوع سيستبدل النص الذي عدّلته. متابعة؟')){ $('f_type').value = prevType; return; }
+  prevType = $('f_type').value; onType(false);
+};
+
+let clauseDirty = false;
+function applyShow(){ const t = typeById($('f_type').value), sp = {}; $('specFields').querySelectorAll('[data-s]').forEach(i => sp[i.getAttribute('data-s')] = i.value.trim()); t.fields.forEach(f => { const l = $('specFields').querySelector(`[data-f="${f[0]}"]`); if(l) l.style.display = fieldShown(f, sp) ? '' : 'none'; }); }
+$('specFields').addEventListener('change', applyShow); $('specFields').addEventListener('input', applyShow);
+const readSpec = () => { const o = {}; $('specFields').querySelectorAll('[data-s]').forEach(i => o[i.dataset.s] = i.value.trim()); return o; };
+const curDefault = () => defaultClause(typeById($('f_type').value), {...readSpec(), _q: readQual($('qualUI'))}, $('p_gender').value);
+$('qualUI').addEventListener('input', () => refreshClause()); $('qualUI').addEventListener('change', () => refreshClause()); $('qualUI').addEventListener('click', () => setTimeout(() => refreshClause(), 0));
+function refreshClause(force){ if(clauseDirty && !force) return; $('o_clause').value = curDefault(); clauseDirty = false; }
+$('o_clause').addEventListener('input', () => { clauseDirty = !sameText($('o_clause').value, curDefault()); });
+$('o_clause').addEventListener('focus', () => { const t = typeById($('f_type').value); if(t.free && !clauseDirty){ const v = $('o_clause').value, nl = v.indexOf('\n'); const pos = nl < 0 ? v.length : nl; setTimeout(() => { if($('o_clause').value === v) $('o_clause').setSelectionRange(pos, pos); }, 0); } });
+$('clauseReset').onclick = () => { if(!clauseDirty || confirm('استعادة النص الأصلي وحذف تعديلاتك؟')) refreshClause(true); };
+$('specFields').addEventListener('input', () => refreshClause()); $('specFields').addEventListener('change', () => refreshClause());
+$('p_gender').addEventListener('change', () => refreshClause());
+
+const PK = ['nid','name','nat','gender','job','idtype','idnum','issuer','issue','dob','pob','res','phone'];
+function read(){
+  const t = typeById($('f_type').value), p = {};
+  PK.forEach(k => { const v = $('p_'+k).value.trim(); if(v) p[k] = v; });
+  const a = hasAgents(t) ? [...$('agents').children].map(el => { const o = {}; el.querySelectorAll('[data-a]').forEach(i => { const v = i.value.trim(); if(v) o[i.dataset.a] = v; }); return o; }).filter(o => o.name) : [];
+  const s = {}; $('specFields').querySelectorAll('[data-s]').forEach(i => { const v = i.value.trim(); if(v) s[i.dataset.s] = v; });
+  const d = {v:2, t:t.id, p, a, s};
+  if(hasQual(t)){ const q = readQual($('qualUI')); if(q) d.q = q; }
+  if(clauseDirty && !sameText($('o_clause').value, curDefault())){
+    // نرسل الجزء المعدَّل فقط (فرق عن النص الأصلي) حتى يبقى الرمز صغيرًا
+    const def = curDefault(), v = $('o_clause').value.trim();
+    let i = 0; while(i < def.length && i < v.length && def[i] === v[i]) i++;
+    let j = 0; while(j < def.length - i && j < v.length - i && def[def.length-1-j] === v[v.length-1-j]) j++;
+    d.ce = [i, j, v.slice(i, v.length - j)]; d._full = v;
+  }
+  if(a.length > 1 && $('o_joint').checked) d.j = 1;
+  if(t.deleg) d.dl = $('o_delegate').checked ? 1 : 0;
+  if(hasNoRevokeOpt(t) && $('o_norevoke').checked) d.nr = 1;
+  if($('o_extra').value.trim()) d.x = $('o_extra').value.trim();
+  return d;
+}
+function write(d){
+  qualUI($('qualUI'), d.q);
+  const wt = typeById(d.t); $('f_type').value = wt.hidden ? 'm_special' : wt.id; $('agents').innerHTML = '';
+  (d.a || []).forEach(addAgent); onType(true);
+  PK.forEach(k => { if(d.p && d.p[k] != null) $('p_'+k).value = d.p[k]; });
+  setIssue((d.p && d.p.issue) || '');
+  $('specFields').querySelectorAll('[data-s]').forEach(i => { if(d.s && d.s[i.dataset.s]) i.value = d.s[i.dataset.s]; });
+  const full = d._full || d.c; if(full){ $('o_clause').value = full; clauseDirty = true; } else refreshClause(true);
+  $('o_joint').checked = !!d.j || !(d.a && d.a.length > 1);
+  if(d.dl !== undefined) $('o_delegate').checked = !!d.dl; $('o_norevoke').checked = !!d.nr; $('o_extra').value = d.x || '';
+}
+function validate(d){
+  const t = typeById(d.t), e = [];
+  validateQual(d.q).forEach(x => e.push('صفة الموكل – ' + x));
+  if(!FOREIGN_OK[t.id] && !isEgyptianNat(d.p.nat)) e.push('هذه الخدمة للمواطنين المصريين فقط؛ يجب أن تكون الجنسية مصرية');
+  e.push(...missingSpec(t, d.s));
+  e.push(...badChars(d.p, d.a, d.s, d.q));
+  if(t.check) e.push(...t.check(d.s || {}));
+  if(t.qualForce && !d.q) e.push('بيانات الأبناء القصر (في صفة الموكل)');
+  if(t.maleOnly && document.getElementById('p_gender').value === 'f') e.push(t.id === 'm_edu' ? 'هذا التوكيل يصدر من الأب فقط' : 'هذا النوع يصدر من الذكور فقط');
+  if(t.femaleOnly && document.getElementById('p_gender').value === 'm') e.push('هذا الإقرار يصدر من الزوجة السابقة فقط');
+  if(t.id === 'm_divorce' && talaqConflict(d.s)) e.push(talaqConflict(d.s));
+  if(!d.p.nid){ if(!(FOREIGN_OK[t.id] && !isEgyptianNat(d.p.nat))) e.push('الرقم القومي'); } else if(!parseNID(d.p.nid)) e.push('الرقم القومي غير صحيح');
+  if(!d.p.name || d.p.name.split(/\s+/).length < 3) e.push('اكتب اسمك بالكامل (ثلاثي على الأقل)');
+  if(d.p.name && /[A-Za-z]/.test(d.p.name)) e.push('اكتب اسمك بالحروف العربية');
+  if(!d.p.idnum) e.push('رقم مستند تحقيق الشخصية');
+  if(d.p.idtype === 'passport' && d.p.issuer && !/^\d{1,2}$/.test(d.p.issuer)) e.push('جهة إصدار جواز السفر رقم من خانة أو خانتين');
+  if(d.p.idtype === 'nid' && !d.p.issue) e.push('تاريخ إصدار البطاقة (الشهر والسنة)');
+  if(d.p.idtype === 'nid' && nidExpired(d.p.issue)) e.push('بطاقة الرقم القومي منتهية (صلاحيتها 7 سنوات من تاريخ الإصدار) – يلزم بطاقة سارية أو جواز سفر ساري');
+  if(!d.p.dob) e.push('تاريخ الميلاد');
+  if(!d.p.pob) e.push('محل الميلاد');
+  if(hasAgents(t) && !d.a.length) e.push('بيانات الوكيل');
+  e.push(...consistency(d.p, d.a, t.kind));
+  e.push(...futureDates(t, d.s, d.q));
+  d.a.forEach((a,i) => { if(!a.nid){ if(t.kind !== 'revoke') e.push(`الرقم القومي للوكيل ${i+1}`); } else if(!parseNID(a.nid)) e.push(`الرقم القومي للوكيل ${i+1} غير صحيح`); });
+  if(t.free && !d.ce && t.id !== 'g_will') e.push(t.kind === 'iqrar' ? 'نص الإقرار (أكمل النص بعد «وأقر بأن»)' : 'موضوع التوكيل (أكمل النص بعد «وذلك في»)');
+  return e;
+}
+
+const b64u = bytes => { let s = ''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+async function encode(obj){
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if(typeof CompressionStream !== 'undefined'){
+    try{ const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+      if(z.length < raw.length) return 'POA1.' + b64u(z); }catch(e){}
+  }
+  return 'POA0.' + b64u(raw);
+}
+
+/* كل بيانات الموكل والوكيل إلزامية */
+const REQ_P = [['nid','الرقم القومي'],['name','الاسم'],['nat','الجنسية'],['job','المهنة'],['idnum','رقم المستند'],['issuer','جهة الإصدار'],['issue','تاريخ الإصدار'],['dob','تاريخ الميلاد'],['pob','محل الميلاد'],['res','محل الإقامة'],['phone','رقم الهاتف']];
+const REQ_A = [['nid','الرقم القومي'],['name','الاسم'],['nat','الجنسية'],['job','المهنة'],['res','محل الإقامة']];
+function checkRequired(agentsEl, needAgents){
+  const miss = [];
+  document.querySelectorAll('.missing').forEach(x => x.classList.remove('missing'));
+  const mark = el => { const t = el.type === 'hidden' ? document.getElementById('issueMY') : el; t.classList.add('missing'); };
+  const ft = typeById(document.getElementById('f_type').value), foreign = FOREIGN_OK[ft.id] && !isEgyptianNat(document.getElementById('p_nat').value);
+  const pm = REQ_P.filter(([k]) => { if(foreign && k === 'nid') return false; const el = document.getElementById('p_' + k); if(el.value.trim()) return false; mark(el); return true; }).map(x => x[1]);
+  if(pm.length) miss.push('بيانات الموكل/المقر الناقصة: ' + pm.join('، '));
+  if(needAgents){
+    const blocks = [...agentsEl.children];
+    if(!blocks.length) miss.push('بيانات الوكيل');
+    blocks.forEach((bl, i) => {
+      const am = REQ_A.filter(([k]) => { if(k === 'nid' && ft.kind === 'revoke') return false; const el = bl.querySelector('[data-a=' + k + ']'); if(el.value.trim()) return false; mark(el); return true; }).map(x => x[1]);
+      if(am.length) miss.push(`بيانات الوكيل${blocks.length > 1 ? ' ' + (i+1) : ''} الناقصة: ` + am.join('، '));
+    });
+  }
+  return miss;
+}
+document.addEventListener('input', e => { if(e.target.classList) e.target.classList.remove('missing'); });
+document.addEventListener('change', e => { if(e.target.id === 'p_issueM' || e.target.id === 'p_issueY') document.getElementById('issueMY').classList.remove('missing'); });
+$('btnGen').onclick = async () => {
+  const d = read(), req = checkRequired($('agents'), hasAgents(typeById(d.t))), e = req.length ? req : validate(d);
+  if(e.length){ $('errBox').innerHTML = `<div class="err"><b>برجاء استكمال:</b><br>• ${e.map(esc).join('<br>• ')}</div>`; $('errBox').scrollIntoView({behavior:'smooth'}); return; }
+  $('errBox').innerHTML = ''; store.set(d);
+  const ts = Math.floor(Date.now() / 60000);
+  const payload = Object.assign({}, d, {ts, bv: BUILD_V}); delete payload._full;
+  const code = await encode(payload);
+  let qr;
+  try{ qr = qrcode(0, 'L'); qr.addData(code); qr.make(); }
+  catch(err){ $('errBox').innerHTML = '<div class="err">البيانات طويلة جدًا على الرمز. اختصر الموضوع أو الملاحظات وأعد المحاولة.</div>'; return; }
+  const n = qr.getModuleCount(), cell = Math.max(4, Math.floor(600 / (n + 8)));
+  const cv = document.createElement('canvas'); cv.width = cv.height = (n + 8) * cell;
+  const cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0,0,cv.width,cv.height); cx.fillStyle = '#000';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(qr.isDark(r,c)) cx.fillRect((c+4)*cell,(r+4)*cell,cell,cell);
+  $('qrBox').innerHTML = ''; $('qrBox').appendChild(cv);
+  $('dlQr').href = cv.toDataURL('image/png'); $('codeTxt').value = code;
+  const t = typeById(d.t);
+  $('summary').innerHTML = `<p><b>النوع:</b> ${esc(t.name)}<br><b>الاسم:</b> ${esc(d.p.name)}${d.a.length ? `<br><b>الوكيل:</b> ${d.a.map(a=>esc(a.name)).join('، ')}` : ''}</p>`;
+  $('waWrap').innerHTML = CONFIG.whatsapp ? `<a class="btn sec" target="_blank" rel="noopener" href="https://wa.me/${encodeURIComponent(CONFIG.whatsapp)}?text=${encodeURIComponent('طلب ' + t.name + ' – ' + d.p.name + '\n' + code)}">إرسال الكود عبر واتساب</a>` : '';
+  const exp = new Date((ts + 24 * 60) * 60000);
+  $('expiry').textContent = 'الرمز صالح لمدة 24 ساعة فقط، حتى ' + exp.toLocaleDateString('ar-EG-u-nu-latn', {weekday:'long', day:'numeric', month:'long'}) + ' الساعة ' + String(exp.getHours()).padStart(2,'0') + ':' + String(exp.getMinutes()).padStart(2,'0') + '. بعدها أنشئ رمزًا جديدًا من نفس الصفحة (بياناتك محفوظة).';
+  const today = new Date(); today.setMinutes(today.getMinutes() - today.getTimezoneOffset());
+  $('docPrev').innerHTML = buildDocCore({type:d.t, q:d.q, p:d.p, agents:d.a, spec:d.s, clause:$('o_clause').value.trim(), joint:!!d.j, delegate:!!d.dl, norevoke:!!d.nr, extra:d.x || '', date:today.toISOString().slice(0,10), time:'', serial:''},
+    {signerName:'', signer:'', prefix:''},
+    {draft:'نسخة للمعاينة فقط — لا يُعتد بها إلا بعد التوقيع أمام الموثق بالبعثة'});
+  $('formArea').style.display = 'none'; $('result').style.display = 'block'; window.scrollTo(0,0);
+  showDoc();
+};
+function showDoc(){
+  const d = $('docPrev'), w = $('docScale');
+  d.style.transform = 'none'; fitForPrint(d);
+  const sc = Math.min(1, (w.clientWidth - 16) / d.offsetWidth);
+  d.style.transform = `scale(${sc})`; w.style.height = (d.offsetHeight * sc + 16) + 'px';
+}
+window.addEventListener('resize', () => { if($('result').style.display === 'block') showDoc(); });
+$('btnPrint').onclick = () => window.print();
+$('btnEdit').onclick = () => { $('result').style.display = 'none'; $('formArea').style.display = ''; };
+$('copyCode').onclick = async () => {
+  try{ await navigator.clipboard.writeText($('codeTxt').value); }catch(e){ $('codeTxt').select(); document.execCommand('copy'); }
+  $('copyCode').textContent = 'تم النسخ ✓'; setTimeout(() => $('copyCode').textContent = 'نسخ الكود', 2000);
+};
+$('btnReset').onclick = e => { e.stopPropagation(); if(confirm('مسح كل البيانات المكتوبة؟')){ clearTimeout(saveT); saveT = -1; store.clear(); location.reload(); } };
+
+/* حفظ تلقائي للبيانات على الجهاز أثناء الكتابة */
+let saveT = null; const autoSave = () => { if(saveT === -1) return; clearTimeout(saveT); saveT = setTimeout(() => store.set(read()), 600); };
+$('formArea').addEventListener('input', autoSave); $('formArea').addEventListener('change', autoSave); $('formArea').addEventListener('click', autoSave);
+const draft = store.get();
+if(draft) write(draft); else { qualUI($('qualUI'), null); $('f_type').value = 'm_special'; onType(false); }
+issuerMode(); issueMode();
+$('jsWarn').remove();   // الصفحة اشتغلت بنجاح
+</script>
+<script>
+// Copyright (c) 2009 Kazuhiko Arase
+// Licensed under the MIT license:
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+</body>
+</html>
