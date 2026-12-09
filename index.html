@@ -113,7 +113,7 @@
 
 <main>
   <div id="jsWarn" class="card" style="border-color:#c00;background:#fff3f3;text-align:center;line-height:1.9">
-    <b>الصفحة لا تعمل على هذا المتصفح.</b><br>برجاء فتح رابط الصفحة على متصفح <b>Google Chrome</b>.
+    <b>الصفحة لا تعمل على هذا المتصفح.</b><br>برجاء فتح رابط الصفحة على متصفح <b>Google Chrome</b> أو <b>Safari</b>.
   </div>
   <noscript><style>#formArea{display:none}</style></noscript>
   <div id="formArea">
@@ -209,11 +209,14 @@
 </footer>
 
 <script>
-/* ===== الصفحة تعمل على Google Chrome فقط ===== */
+/* ===== الصفحة تعمل على Google Chrome أو Safari فقط (المتصفحات داخل التطبيقات مرفوضة) ===== */
 (function(){
   const ua = navigator.userAgent || '', brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
   const isChrome = brands.some(b => b.brand === 'Google Chrome') || /CriOS\//.test(ua);
-  if(isChrome || window.__ALLOW_ANY_BROWSER) return;
+  // Safari الأصلي (آيفون/آيباد/ماك): فيه Version/ و Safari/ ومفيهوش علامة أي متصفح أو تطبيق تاني
+  const isSafari = /Safari\//.test(ua) && /Version\/\d/.test(ua) && !/Android/i.test(ua)
+    && !/(Chrome|Chromium|CriOS|FxiOS|EdgiOS|OPiOS|OPR\/|Edg\/|SamsungBrowser|YaBrowser|DuckDuckGo|GSA\/|FBAN|FBAV|Instagram|Line\/|Snapchat|Twitter|LinkedInApp|WhatsApp)/i.test(ua);
+  if(isChrome || isSafari || window.__ALLOW_ANY_BROWSER) return;
   const isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const here = location.host + location.pathname + location.search, http = location.protocol === 'http:' || location.protocol === 'https:';
   const open = !http ? '' : isAndroid
@@ -224,11 +227,11 @@
   const show = () => {
     document.body.innerHTML = `<main style="max-width:520px;margin:40px auto;padding:0 16px;text-align:center;font-family:Tahoma,Arial,sans-serif">
       <div class="card" style="padding:24px">
-        <h2 style="margin-top:0">برجاء فتح الصفحة على متصفح Google Chrome</h2>
-        <p style="line-height:1.9">هذه الصفحة تعمل على متصفح <b>Google Chrome</b> فقط، حتى يُقرأ الرمز في القسم القنصلي بشكل صحيح.</p>
+        <h2 style="margin-top:0">برجاء فتح الصفحة على متصفح ${isIOS ? 'Safari أو Google Chrome' : 'Google Chrome'}</h2>
+        <p style="line-height:1.9">هذه الصفحة تعمل على متصفح <b>Google Chrome</b>${isIOS || /Macintosh/.test(ua) ? ' أو <b>Safari</b>' : ''} فقط، حتى يُقرأ الرمز في القسم القنصلي بشكل صحيح.</p>
         ${open ? open + '<div style="height:10px"></div>' : ''}
         <button type="button" class="btn sec" id="gCopy">نسخ رابط الصفحة</button>
-        <p style="font-size:14px;color:#6b6b70;line-height:1.8;margin-top:16px">${open ? 'لو الزر لم يعمل: ' : ''}افتح Google Chrome، والصق الرابط في شريط العنوان.<br>لو Chrome غير موجود على جهازك: <a href="${get}" target="_blank" rel="noopener">تنزيل Google Chrome</a></p>
+        <p style="font-size:14px;color:#6b6b70;line-height:1.8;margin-top:16px">${open ? 'لو الزر لم يعمل: ' : ''}افتح ${isIOS ? 'Safari أو Google Chrome' : 'Google Chrome'}، والصق الرابط في شريط العنوان.<br>لو Chrome غير موجود على جهازك: <a href="${get}" target="_blank" rel="noopener">تنزيل Google Chrome</a></p>
       </div></main>`;
     const b = document.getElementById('gCopy');
     b.onclick = async () => { try{ await navigator.clipboard.writeText(location.href); }catch(e){ prompt('انسخ الرابط:', location.href); } b.textContent = 'تم النسخ ✓'; };
@@ -240,7 +243,7 @@
 /* ======================================================================
    إعدادات الصفحة — عامة لأي بعثة
    ====================================================================== */
-if(document.documentElement.getAttribute('data-gate')) throw new Error('غير مدعوم: افتح الصفحة على Google Chrome');
+if(document.documentElement.getAttribute('data-gate')) throw new Error('غير مدعوم: افتح الصفحة على Google Chrome أو Safari');
 const CONFIG = {
   whatsapp: '',           // (اختياري) رقم واتساب لاستقبال الأكواد بصيغة دولية بدون + (31612345678) — اتركه فارغًا لإخفاء الزر
   intro: 'املأ البيانات التالية من موبايلك، ثم اضغط «إنشاء رمز QR». اعرض الرمز على الموظف، فتُكتب البيانات تلقائيًا.',
